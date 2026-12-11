@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import { site, services, whatsappLink } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <p class="footer__name">MANY WASH <span>AND GO</span></p>
+      <p class="footer__about">
+        Lavage automobile mobile, à domicile, au travail ou sur parking. Nous nettoyons aussi bureaux, salles,
+        espaces publics, canapés et tapis, avec des produits non toxiques.
+      </p>
+      <div class="footer__socials">
+        <a href={site.socials.facebook} class="social--facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href={site.socials.instagram} class="social--instagram" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href={site.socials.tiktok} class="social--tiktok" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+    </div>
+
+    <div>
+      <p class="footer__title">Services</p>
+      <ul class="footer__list">
+        {services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.title}</a></li>)}
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer__title">Entreprise</p>
+      <ul class="footer__list">
+        <li><a href="/a-propos/">À propos</a></li>
+        <li><a href="/#avis">Avis clients</a></li>
+        <li><a href="/devis/">Demander un devis</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer__title">Contact</p>
+      <ul class="footer__list footer__contact">
+        <li><a href={site.phoneHref}><Icon name="phone" size={16} /> {site.phone}</a></li>
+        <li><a href={whatsappLink()} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} /> WhatsApp</a></li>
+        <li><a href={`mailto:${site.email}`}><Icon name="mail" size={16} /> {site.email}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <p>© {year} {site.name}. Tous droits réservés.</p>
+    <p>{site.tagline}</p>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--navy); color: #b9c8e8; padding: 64px 0 28px; font-size: .94rem; }
+  .footer__grid { display: grid; grid-template-columns: 1.4fr 1fr .8fr 1.5fr; gap: 40px; }
+  .footer__name { font-weight: 800; font-size: 1.15rem; color: var(--white); }
+  .footer__name span { color: var(--sky); }
+  .footer__about { margin-top: 12px; max-width: 320px; }
+  .footer__socials { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .footer__socials a { padding: 7px 14px; border: 1px solid rgb(255 255 255 / .18); border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--white); transition: border-color .2s, background-color .2s; }
+  .footer__socials a:hover { border-color: var(--sky); background: rgb(79 195 247 / .1); }
+  .footer__socials a.social--facebook { background: #1877f2; border-color: #1877f2; }
+  .footer__socials a.social--facebook:hover { background: #0f63d6; border-color: #0f63d6; }
+  .footer__socials a.social--instagram {
+    background: linear-gradient(115deg, #833ab4 0%, #c13584 28%, #e1306c 52%, #fd5949 72%, #f77737 86%, #fcaf45 100%);
+    border-color: transparent;
+  }
+  .footer__socials a.social--instagram:hover { filter: brightness(1.08); }
+  .footer__socials a.social--tiktok {
+    background: #010101; border-color: #010101;
+    box-shadow: inset 3px 0 #25f4ee, inset -3px 0 #fe2c55;
+  }
+  .footer__socials a.social--tiktok:hover { box-shadow: inset 3px 0 #25f4ee, inset -3px 0 #fe2c55, 0 6px 16px rgb(254 44 85 / .3); }
+  .footer__title { color: var(--white); font-weight: 700; margin-bottom: 14px; }
+  .footer__list { display: grid; gap: 10px; }
+  .footer__list a { transition: color .2s; }
+  .footer__list a:hover { color: var(--white); }
+  .footer__contact a { display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+  .footer__contact :global(svg) { color: var(--sky); flex-shrink: 0; }
+  .footer__bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 48px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .1); font-size: .85rem; }
+  @media (max-width: 900px) { .footer__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .footer__grid { grid-template-columns: 1fr; gap: 30px; } }
+</style>

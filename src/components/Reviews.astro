@@ -1,0 +1,151 @@
+---
+import { reviews, site } from '../data/site';
+---
+<section class="section section--navy reviews-bg" id="avis">
+  <!-- Fond animé : bulles de savon générées en JavaScript -->
+  <div class="bubbles" aria-hidden="true"></div>
+  <div class="container reviews-inner">
+    <div class="reviews-head reveal">
+      <div class="section-head" style="margin-bottom:0">
+        <span class="eyebrow">Avis clients</span>
+        <h2>Ils nous font confiance</h2>
+        <p>Plus de 50 clients satisfaits. Merci à chacun d’entre vous.</p>
+      </div>
+      <div class="score">
+        <span class="score__num">50+</span>
+        <span class="score__stars" aria-hidden="true">★★★★★</span>
+        <span class="score__label">clients satisfaits</span>
+      </div>
+    </div>
+
+    <!-- Bande défilante : les avis passent l'un après l'autre sur une seule ligne.
+         La liste est dupliquée (copie masquée aux lecteurs d'écran) pour une boucle sans coupure. -->
+    <div class="reviews-marquee reveal">
+    <div class="reviews-grid">
+      {[...reviews, ...reviews].map((r, i) => (
+        <figure class="card review" aria-hidden={i >= reviews.length ? 'true' : undefined}>
+          <span class="review__stars" aria-label="5 étoiles sur 5">★★★★★</span>
+          <blockquote>{r.text}</blockquote>
+          <figcaption>
+            <span class="avatar" aria-hidden="true">{r.name.charAt(0)}</span>
+            <span><strong>{r.name}</strong><small>Client MANY WASH AND GO</small></span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    </div>
+
+    <p class="reviews-cta reveal">
+      Déjà client ? <a href={`mailto:${site.email}?subject=Mon%20avis%20client`}>Partagez votre avis</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  // Génère des bulles de savon aléatoires et fait suivre la souris par un halo lumineux
+  const section = document.querySelector<HTMLElement>('.reviews-bg');
+  const box = section?.querySelector<HTMLElement>('.bubbles');
+  if (section && box) {
+    const count = window.innerWidth < 640 ? 12 : 24;
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('span');
+      b.className = 'rv-bubble';
+      const size = 10 + Math.random() * 60;
+      b.style.setProperty('--size', `${size}px`);
+      b.style.setProperty('--left', `${Math.random() * 100}%`);
+      b.style.setProperty('--dur', `${12 + Math.random() * 14}s`);
+      b.style.setProperty('--delay', `${-Math.random() * 26}s`);
+      b.style.setProperty('--drift', `${(Math.random() - 0.5) * 120}px`);
+      box.appendChild(b);
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      section.addEventListener('pointermove', (e) => {
+        const r = section.getBoundingClientRect();
+        section.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+        section.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+      });
+    }
+  }
+</script>
+
+<style>
+  /* ---------- Fond animé ---------- */
+  .reviews-bg {
+    --mx: 75%; --my: 20%;
+    position: relative; overflow: hidden; isolation: isolate;
+    background: linear-gradient(120deg, #0a1f5c 0%, #0b3d91 35%, #1257c7 60%, #0a1f5c 100%);
+    background-size: 300% 300%;
+    animation: rv-shift 18s ease-in-out infinite;
+  }
+  .reviews-bg::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(520px circle at var(--mx) var(--my), rgb(79 195 247 / .28), transparent 65%);
+    transition: background .2s ease;
+  }
+  .reviews-inner { position: relative; z-index: 1; }
+  .bubbles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .bubbles :global(.rv-bubble) {
+    position: absolute; bottom: -90px; left: var(--left);
+    width: var(--size); height: var(--size); border-radius: 50%;
+    border: 1.5px solid rgb(255 255 255 / .35);
+    background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / .55), rgb(255 255 255 / .06) 55%, transparent 70%);
+    animation: rv-rise var(--dur) linear var(--delay) infinite;
+  }
+  @keyframes rv-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes rv-rise {
+    0% { transform: translate(0, 0) scale(.8); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: .9; }
+    100% { transform: translate(var(--drift), -900px) scale(1.1); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reviews-bg, .bubbles :global(.rv-bubble) { animation: none; }
+    .bubbles :global(.rv-bubble) { bottom: auto; top: calc(var(--left) * .8); opacity: .5; }
+  }
+
+  .reviews-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px; }
+  .score { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  .score__num { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--white); letter-spacing: -.04em; }
+  .score__stars { color: #f5b400; letter-spacing: 2px; margin-top: 6px; }
+  .score__label { color: #c9d6f2; font-size: .9rem; }
+  .review { box-shadow: 0 18px 40px rgb(5 15 50 / .35); border-color: transparent; }
+  .review { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Avis sur une seule ligne, qui défilent l'un après l'autre (pause au survol) */
+  .reviews-marquee {
+    overflow: hidden; padding: 12px 0 28px; margin-inline: -8px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .reviews-grid { display: flex; gap: 20px; width: max-content; animation: rv-marquee 45s linear infinite; }
+  .reviews-marquee:hover .reviews-grid, .reviews-marquee:focus-within .reviews-grid { animation-play-state: paused; }
+  .reviews-grid > .review { width: 360px; flex-shrink: 0; transition: transform .3s ease; }
+  .reviews-grid > .review:hover { transform: translateY(-6px); }
+  /* -50% - la moitié d'un écart = exactement une liste complète, d'où une boucle sans à-coup */
+  @keyframes rv-marquee { to { transform: translateX(calc(-50% - 10px)); } }
+  @media (max-width: 640px) {
+    .reviews-grid > .review { width: 280px; }
+    .reviews-grid { animation-duration: 35s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reviews-marquee { overflow-x: auto; scroll-snap-type: x mandatory; }
+    .reviews-grid { animation: none; }
+    .reviews-grid > .review { scroll-snap-align: start; }
+    .reviews-grid > .review[aria-hidden='true'] { display: none; }
+  }
+  .review__stars { color: #f5b400; letter-spacing: 2px; }
+  .review blockquote { margin: 0; color: var(--ink); flex-grow: 1; }
+  .review figcaption { display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .review figcaption strong { display: block; color: var(--navy); }
+  .review figcaption small { color: var(--muted); }
+  .avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sky-100); color: var(--blue-700); font-weight: 800; }
+  .reviews-cta { text-align: center; margin-top: 32px; color: #c9d6f2; }
+  .reviews-cta a { color: var(--sky); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 640px) {
+    .reviews-head { flex-direction: column; align-items: flex-start; }
+    .score { align-items: flex-start; text-align: left; }
+  }
+</style>

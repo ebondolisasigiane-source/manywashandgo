@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import aboutImg from '../assets/images/many-wash-about.png';
+import teamImg from '../assets/images/lavage-sur-place.png';
+
+const values = [
+  { icon: 'sparkle', title: 'L’excellence', text: 'Chaque détail compte. Nous ne partons pas tant que le résultat n’est pas impeccable.' },
+  { icon: 'leaf', title: 'La santé avant tout', text: 'Des produits non toxiques, pour protéger les personnes qui vivent et travaillent dans vos espaces.' },
+  { icon: 'clock', title: 'La fiabilité', text: 'Ponctuels et organisés, nous respectons vos horaires et vos contraintes.' },
+  { icon: 'team', title: 'Le respect', text: 'Une équipe discrète, courtoise et soigneuse avec vos biens.' },
+] as const;
+---
+<Layout
+  title="À propos"
+  description="MANY WASH AND GO : une équipe de nettoyeurs expérimentés, du matériel professionnel et des produits non toxiques pour entreprises et particuliers."
+>
+  <section class="page-hero">
+    <div class="container about">
+      <div>
+        <span class="eyebrow">À propos de nous</span>
+        <h1>Le soin professionnel, pensé pour votre quotidien</h1>
+        <p class="lead">
+          <strong>MANY WASH AND GO</strong> est née d’une passion pour le travail bien fait. Ce qui a commencé avec le
+          lavage de véhicules à domicile s’étend aujourd’hui aux bureaux, salles de conférence, espaces publics, canapés et
+          tapis.
+        </p>
+        <p class="lead">
+          Grâce à nos équipements modernes, à notre matériel importé et à nos produits de qualité, nous offrons à chaque
+          espace un traitement soigné, toujours avec des produits non toxiques.
+        </p>
+        <p class="signature">« Votre espace mérite l’excellence. »</p>
+      </div>
+      <div>
+        <Image src={aboutImg} alt="Logo MANY WASH AND GO entouré de mousse" widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 520px" loading="eager" class="about__img" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--center reveal">
+        <span class="eyebrow">Nos valeurs</span>
+        <h2>Ce qui nous guide chaque jour</h2>
+      </div>
+      <div class="values">
+        {values.map((v) => (
+          <div class="card reveal">
+            <span class="icon-badge"><Icon name={v.icon} size={24} /></span>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy">
+    <div class="container team">
+      <div class="reveal">
+        <Image src={teamImg} alt="Un membre de l’équipe MANY WASH AND GO en intervention" widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 540px" class="team__img" />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">Notre équipe</span>
+        <h2 class="team__title">Des nettoyeurs expérimentés, équipés et formés</h2>
+        <p>
+          Nos agents connaissent chaque type de surface : bois, verre, cuir, tissu, carrelage, moquette, carrosserie.
+          Ils arrivent en tenue, avec leur matériel et leurs produits, et laissent votre espace propre et rangé.
+        </p>
+        <ul class="team__stats">
+          <li><strong>50+</strong><span>clients satisfaits</span></li>
+          <li><strong>5</strong><span>domaines d’intervention</span></li>
+          <li><strong>0</strong><span>produit toxique</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="section" style="padding-bottom:0"></div>
+  <CtaBand />
+</Layout>
+
+<style>
+  .page-hero { padding: clamp(40px, 6vw, 80px) 0; background: linear-gradient(180deg, var(--sky-50), var(--white)); }
+  .about { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+  .about h1 { font-size: clamp(2.1rem, 4.4vw, 3.2rem); font-weight: 800; margin: 14px 0 20px; }
+  .lead { color: var(--muted); font-size: 1.06rem; margin-bottom: 14px; }
+  .lead strong { color: var(--navy); }
+  .signature { margin-top: 22px; font-weight: 700; font-size: 1.15rem; color: var(--blue); }
+  .about__img { width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+
+  .values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .values .card { display: flex; flex-direction: column; gap: 14px; }
+  .values h3 { font-size: 1.1rem; font-weight: 700; }
+  .values p { color: var(--muted); font-size: .95rem; }
+
+  .team { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 72px); align-items: center; }
+  .team__img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-lg); }
+  .team__title { font-size: clamp(1.7rem, 3.2vw, 2.4rem); font-weight: 800; margin: 12px 0 16px; }
+  .team__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+  .team__stats li { padding: 18px; border-radius: var(--radius-sm); background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1); }
+  .team__stats strong { display: block; font-size: 2rem; font-weight: 800; color: var(--sky); line-height: 1.1; }
+  .team__stats span { font-size: .88rem; }
+
+  @media (max-width: 960px) { .values { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) { .about, .team { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .values { grid-template-columns: 1fr; }
+    .team__stats { grid-template-columns: 1fr; }
+  }
+</style>

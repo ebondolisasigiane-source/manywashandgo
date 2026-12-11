@@ -1,0 +1,213 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import ServiceVisual from '../../components/ServiceVisual.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import CarPricing from '../../components/CarPricing.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import VideoShowcase from '../../components/VideoShowcase.astro';
+import { services, whatsappLink, type Service } from '../../data/site';
+import carImg from '../../assets/images/vehicule-propre.png';
+import bureauxEquipe from '../../assets/images/bureaux-equipe.jpg';
+import salleConference from '../../assets/images/salle-conference-chaises.jpg';
+import espacePublicSalon from '../../assets/images/espace-public-salon.jpg';
+import canapeTapis from '../../assets/images/canape-tapis.jpg';
+import canapeCoussins from '../../assets/images/canape-coussins.jpg';
+import canapeSalonTapis from '../../assets/images/canape-salon-tapis.jpg';
+import bureauxVitres from '../../assets/images/bureaux-vitres.jpg';
+import bureauxDesinfection from '../../assets/images/bureaux-desinfection.jpg';
+import bureauxDesinfectionPro from '../../assets/images/bureaux-desinfection-pro.jpg';
+
+// Photos par service : image principale + galerie « En action ».
+// Pour ajouter des photos à un autre service, ajoutez une entrée ici.
+const photos: Record<string, { hero?: ImageMetadata; heroAlt?: string; heroPosition?: string; gallery?: { src: ImageMetadata; alt: string; caption: string; position?: string }[] }> = {
+  vehicules: { hero: carImg, heroAlt: 'Véhicule propre à la carrosserie brillante' },
+  'salles-de-conference': {
+    hero: salleConference,
+    heroAlt: 'Grande salle de conférence propre, chaises alignées, prête pour un événement',
+  },
+  'espaces-publics': {
+    hero: espacePublicSalon,
+    heroAlt: 'Salon d’accueil lumineux aux grandes baies vitrées, sol brillant et impeccable',
+  },
+  'canapes-tapis': {
+    hero: canapeTapis,
+    heroAlt: 'Canapé beige impeccable sur un grand tapis propre dans un salon lumineux',
+    heroPosition: '30% center',
+    gallery: [
+      { src: canapeCoussins, alt: 'Canapé blanc aux coussins impeccables sur un tapis à motifs', caption: 'Canapés en tissu', position: 'center 78%' },
+      { src: canapeSalonTapis, alt: 'Salon propre avec canapé gris et grand tapis clair', caption: 'Tapis et moquettes' },
+    ],
+  },
+  bureaux: {
+    hero: bureauxEquipe,
+    heroAlt: 'Une équipe de nettoyeurs professionnels en tenue, prête à intervenir',
+    gallery: [
+      { src: bureauxVitres, alt: 'Un agent nettoie une paroi vitrée de bureau', caption: 'Vitres et cloisons vitrées' },
+      { src: bureauxDesinfection, alt: 'Désinfection d’un bureau avec un spray et un chiffon', caption: 'Désinfection des postes de travail' },
+      { src: bureauxDesinfectionPro, alt: 'Un agent en tenue de protection désinfecte un bureau', caption: 'Désinfection en profondeur', position: 'center 30%' },
+    ],
+  },
+};
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props { service: Service; }
+const { service } = Astro.props;
+const isCar = service.slug === 'vehicules';
+const media = photos[service.slug];
+const others = services.filter((s) => s.slug !== service.slug).slice(0, 3);
+const audienceLabel = isCar
+  ? 'Notre spécialité'
+  : service.audience === 'entreprises' ? 'Pour les entreprises' : 'Pour les particuliers';
+---
+<Layout title={service.title} description={service.metaDescription}>
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div>
+        <nav class="crumbs" aria-label="Fil d’Ariane">
+          <a href="/">Accueil</a> <span>/</span> <a href="/#services">Services</a> <span>/</span> <span aria-current="page">{service.title}</span>
+        </nav>
+        <span class="pill"><Icon name={service.icon} size={16} /> {audienceLabel}</span>
+        <h1>{service.title}</h1>
+        <p class="lead">{service.intro}</p>
+        <div class="actions">
+          <a href={`/devis/?service=${service.slug}`} class="btn btn--primary">Demander un devis <Icon name="arrow" size={18} /></a>
+          <a href={whatsappLink(`Bonjour, je souhaite un devis pour : ${service.title}.`)} class="btn btn--ghost" target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={20} /> WhatsApp
+          </a>
+        </div>
+      </div>
+      <div>
+        {media?.hero ? (
+          <Image src={media.hero} alt={media.heroAlt ?? ''} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 540px" loading="eager" class="page-hero__img" style={media.heroPosition ? `object-position:${media.heroPosition}` : undefined} />
+        ) : (
+          <ServiceVisual icon={service.icon} label={service.title} />
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container detail">
+      <div class="reveal">
+        <span class="eyebrow">La prestation</span>
+        <h2 class="detail__title">Ce que nous faisons</h2>
+        <ul class="check-list detail__list">
+          {service.includes.map((i) => <li><Icon name="check" size={22} /> <span>{i}</span></li>)}
+        </ul>
+      </div>
+
+      <aside class="detail__aside">
+        <div class="card reveal">
+          <h3 class="aside__title">Idéal pour</h3>
+          <ul class="tags">{service.idealFor.map((i) => <li class="pill">{i}</li>)}</ul>
+        </div>
+        {service.frequency && (
+          <div class="card reveal">
+            <h3 class="aside__title"><Icon name="calendar" size={20} /> Fréquences possibles</h3>
+            <ul class="tags">{service.frequency.map((f) => <li class="pill">{f}</li>)}</ul>
+          </div>
+        )}
+        <div class="card card--eco reveal">
+          <span class="icon-badge"><Icon name="leaf" size={24} /></span>
+          <div>
+            <h3 class="aside__title">Produits non toxiques</h3>
+            <p>Sans danger pour vos employés, vos proches et l’environnement.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {media?.gallery && (
+    <section class="section section--tint">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="eyebrow">En action</span>
+          <h2>Un travail soigné, jusqu’au moindre détail</h2>
+        </div>
+        <div class:list={[media.gallery.length === 2 ? 'grid-2 gallery--wide' : 'grid-3']}>
+          {media.gallery.map((g) => (
+            <figure class="shot reveal">
+              <Image src={g.src} alt={g.alt} widths={[400, 640, 800]} sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 380px" class="shot__img" style={g.position ? `object-position:${g.position}` : undefined} />
+              <figcaption>{g.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {isCar && (
+    <section class="section section--tint" id="tarifs">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="eyebrow">Tarifs</span>
+          <h2>Formules et prestations à la carte</h2>
+          <p>Prix en dollars américains. Supplément de 10 $ pour les 4×4.</p>
+        </div>
+        <CarPricing />
+      </div>
+    </section>
+  )}
+
+  {isCar && (
+    <VideoShowcase title="Notre équipe au travail" />
+  )}
+
+  <section class:list={['section', { 'section--tint': !isCar && !media?.gallery }]}>
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Autres services</span>
+        <h2>Nous pouvons aussi vous aider pour…</h2>
+      </div>
+      <div class="grid-3">{others.map((s) => <ServiceCard service={s} />)}</div>
+    </div>
+  </section>
+
+  <div class="section" style="padding-bottom:0"></div>
+  <CtaBand service={service.slug} title={`Un devis pour « ${service.title} » ?`} />
+</Layout>
+
+<style>
+  .page-hero { padding: clamp(36px, 6vw, 72px) 0 clamp(48px, 7vw, 88px); background: linear-gradient(180deg, var(--sky-50), var(--white)); }
+  .page-hero__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+  .crumbs { font-size: .88rem; color: var(--muted); margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .crumbs a:hover { color: var(--blue); }
+  .page-hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.3rem); font-weight: 800; margin: 18px 0; }
+  .lead { color: var(--muted); font-size: 1.1rem; max-width: 560px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .page-hero__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+
+  .detail { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
+  .detail__title { font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 800; margin: 12px 0 26px; }
+  .detail__list { font-size: 1.04rem; gap: 16px; }
+  .detail__aside { display: grid; gap: 16px; }
+  .aside__title { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
+  .aside__title :global(svg) { color: var(--blue); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .card--eco { display: flex; gap: 16px; align-items: flex-start; background: var(--sky-50); border-color: var(--sky-100); }
+  .card--eco .icon-badge { background: var(--white); flex-shrink: 0; }
+  .card--eco .aside__title { margin-bottom: 4px; }
+  .card--eco p { color: var(--muted); font-size: .95rem; }
+
+  .shot { margin: 0; position: relative; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+  .shot__img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .5s ease; }
+  .shot:hover .shot__img { transform: scale(1.04); }
+  .gallery--wide .shot__img { aspect-ratio: 4 / 3; }
+  .shot figcaption {
+    position: absolute; left: 12px; right: 12px; bottom: 12px;
+    padding: 10px 14px; border-radius: 12px; background: rgb(255 255 255 / .92);
+    font-weight: 700; color: var(--navy); font-size: .95rem;
+  }
+
+
+  @media (max-width: 900px) {
+    .page-hero__grid, .detail { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) { .actions .btn { width: 100%; } }
+</style>

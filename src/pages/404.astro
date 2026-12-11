@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Page introuvable" description="Cette page n’existe pas ou a été déplacée.">
+  <section class="section nf">
+    <div class="container nf__box">
+      <p class="nf__code">404</p>
+      <h1>Cette page est introuvable</h1>
+      <p>Elle a peut-être été déplacée. Revenez à l’accueil pour découvrir nos services.</p>
+      <a href="/" class="btn btn--primary">Retour à l’accueil</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .nf { background: linear-gradient(180deg, var(--sky-50), var(--white)); min-height: 60vh; display: flex; align-items: center; }
+  .nf__box { text-align: center; max-width: 560px; }
+  .nf__code { font-size: 5rem; font-weight: 800; color: var(--blue); line-height: 1; letter-spacing: -.05em; }
+  .nf h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; margin: 16px 0 12px; }
+  .nf p { color: var(--muted); margin-bottom: 28px; }
+</style>

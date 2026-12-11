@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { whatsappLink } from '../data/site';
+interface Props { title?: string; text?: string; service?: string; }
+const {
+  title = 'Parlons de votre besoin',
+  text = 'Décrivez-nous votre espace ou votre véhicule : nous vous répondons rapidement avec un devis gratuit et sans engagement.',
+  service,
+} = Astro.props;
+const devisHref = service ? `/devis/?service=${service}` : '/devis/';
+---
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta reveal">
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </div>
+      <div class="cta__actions">
+        <a href={devisHref} class="btn btn--light">Demander un devis <Icon name="arrow" size={18} /></a>
+        <a href={whatsappLink()} class="btn btn--outline-light" target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={20} /> WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-section { padding-top: 0; }
+  .cta {
+    position: relative; overflow: hidden;
+    display: flex; justify-content: space-between; align-items: center; gap: 32px;
+    padding: clamp(32px, 5vw, 56px); border-radius: var(--radius-lg);
+    background: linear-gradient(120deg, var(--navy) 0%, var(--blue-700) 60%, var(--blue) 100%);
+    color: #d6e2fa;
+  }
+  .cta::after {
+    content: ''; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%;
+    border: 14px dotted rgb(255 255 255 / .12); pointer-events: none;
+  }
+  .cta h2 { color: var(--white); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; margin-bottom: 10px; }
+  .cta p { max-width: 520px; }
+  .cta__actions { display: flex; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+  @media (max-width: 800px) {
+    .cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 480px) {
+    .cta__actions, .cta__actions .btn { width: 100%; }
+  }
+</style>

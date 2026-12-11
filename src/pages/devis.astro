@@ -1,0 +1,226 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { site, services, whatsappLink } from '../data/site';
+---
+<Layout
+  title="Demander un devis"
+  description="Demandez un devis gratuit pour le nettoyage de vos bureaux, salles de conférence, espaces publics, véhicules, canapés ou tapis. Réponse rapide."
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:0">
+        <span class="eyebrow">Contact & devis</span>
+        <h1>Demandez votre devis gratuit</h1>
+        <p>Remplissez ce court formulaire : nous vous recontactons rapidement. Gratuit et sans engagement.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact-section">
+    <div class="container contact">
+      <!-- Formulaire : sur Netlify, chaque envoi arrive dans le tableau de bord et par e-mail -->
+      <form
+        class="card form"
+        name="devis"
+        method="POST"
+        action="/merci/"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+      >
+        <input type="hidden" name="form-name" value="devis" />
+        <p class="hp"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+        <div class="form__row">
+          <div class="field">
+            <label for="nom">Nom complet <span aria-hidden="true">*</span></label>
+            <input id="nom" name="nom" type="text" autocomplete="name" required placeholder="Ex. : Jean Mukendi" />
+          </div>
+          <div class="field">
+            <label for="entreprise">Entreprise <small>(facultatif)</small></label>
+            <input id="entreprise" name="entreprise" type="text" autocomplete="organization" placeholder="Nom de votre société" />
+          </div>
+        </div>
+
+        <div class="form__row">
+          <div class="field">
+            <label for="telephone">Téléphone / WhatsApp <span aria-hidden="true">*</span></label>
+            <input id="telephone" name="telephone" type="tel" autocomplete="tel" required placeholder="+243 ..." />
+          </div>
+          <div class="field">
+            <label for="email">E-mail <small>(facultatif)</small></label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.com" />
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Service souhaité <span aria-hidden="true">*</span></legend>
+          <div class="choices">
+            {services.map((s, i) => (
+              <label class="choice">
+                <input type="radio" name="service" value={s.title} data-slug={s.slug} required={i === 0} />
+                <span><Icon name={s.icon} size={20} /> {s.title}</span>
+              </label>
+            ))}
+            <label class="choice">
+              <input type="radio" name="service" value="Autre" data-slug="autre" />
+              <span><Icon name="sparkle" size={20} /> Autre besoin</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form__row">
+          <div class="field">
+            <label for="lieu">Lieu d’intervention <span aria-hidden="true">*</span></label>
+            <input id="lieu" name="lieu" type="text" autocomplete="street-address" required placeholder="Commune, quartier, avenue" />
+          </div>
+          <div class="field">
+            <label for="date">Date souhaitée <small>(facultatif)</small></label>
+            <input id="date" name="date" type="date" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message">Votre message <span aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" rows="5" required placeholder="Décrivez votre besoin : surface des bureaux, nombre de salles, type de véhicule, nombre de canapés, fréquence souhaitée..."></textarea>
+        </div>
+
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary">Envoyer ma demande <Icon name="arrow" size={18} /></button>
+          <button type="button" class="btn btn--whatsapp" id="send-wa"><Icon name="whatsapp" size={20} /> Envoyer par WhatsApp</button>
+        </div>
+        <p class="form__note">* Champs obligatoires. Vos informations servent uniquement à vous répondre.</p>
+      </form>
+
+      <aside class="side">
+        <div class="card side__card reveal">
+          <h2>Contact direct</h2>
+          <ul class="side__list">
+            <li>
+              <span class="icon-badge"><Icon name="phone" size={22} /></span>
+              <span><small>Téléphone</small><a href={site.phoneHref}>{site.phone}</a></span>
+            </li>
+            <li>
+              <span class="icon-badge"><Icon name="whatsapp" size={22} /></span>
+              <span><small>WhatsApp</small><a href={whatsappLink()} target="_blank" rel="noopener noreferrer">Écrire maintenant</a></span>
+            </li>
+            <li>
+              <span class="icon-badge"><Icon name="mail" size={22} /></span>
+              <span><small>E-mail</small><a href={`mailto:${site.email}`}>{site.email}</a></span>
+            </li>
+          </ul>
+        </div>
+        <div class="card side__card side__card--blue reveal">
+          <h2>Vous êtes une entreprise ?</h2>
+          <p>Nous proposons des contrats d’entretien réguliers (quotidien, hebdomadaire, mensuel) adaptés à vos locaux et à votre budget.</p>
+          <a href={`mailto:${site.email}?subject=Contrat%20de%20nettoyage%20entreprise`} class="btn btn--light">Demander un contrat</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { site } from '../data/site';
+
+  const form = document.querySelector<HTMLFormElement>('form[name="devis"]');
+  if (form) {
+    // Pré-sélectionne le service si on arrive depuis une page service (?service=bureaux)
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('service');
+    const formule = params.get('formule');
+    if (slug) {
+      const radio = form.querySelector<HTMLInputElement>(`input[data-slug="${CSS.escape(slug)}"]`);
+      if (radio) radio.checked = true;
+    }
+    if (formule) {
+      const msg = form.querySelector<HTMLTextAreaElement>('#message');
+      if (msg && !msg.value) msg.value = `Je souhaite la formule ${formule}. Type de véhicule : `;
+    }
+
+    // Alternative : envoie le même contenu via WhatsApp
+    document.querySelector('#send-wa')?.addEventListener('click', () => {
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const lines = [
+        'Bonjour MANY WASH AND GO, je souhaite un devis.',
+        `Nom : ${data.get('nom')}`,
+        data.get('entreprise') ? `Entreprise : ${data.get('entreprise')}` : '',
+        `Téléphone : ${data.get('telephone')}`,
+        data.get('email') ? `E-mail : ${data.get('email')}` : '',
+        `Service : ${data.get('service')}`,
+        `Lieu : ${data.get('lieu')}`,
+        data.get('date') ? `Date souhaitée : ${data.get('date')}` : '',
+        `Message : ${data.get('message')}`,
+      ].filter(Boolean);
+      window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+  }
+</script>
+
+<style>
+  .page-hero { padding: clamp(40px, 6vw, 72px) 0 clamp(28px, 4vw, 40px); background: linear-gradient(180deg, var(--sky-50), var(--white)); }
+  .page-hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.1rem); font-weight: 800; margin: 12px 0 14px; }
+  .page-hero p { color: var(--muted); font-size: 1.08rem; }
+  .contact-section { padding-top: 24px; }
+
+  .contact { display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; align-items: start; }
+
+  .form { padding: clamp(24px, 4vw, 40px); display: grid; gap: 20px; box-shadow: var(--shadow); }
+  .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .field { display: grid; gap: 8px; min-width: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0; }
+  .field label, .field legend { font-weight: 600; font-size: .94rem; color: var(--navy); padding: 0; }
+  .field legend { margin-bottom: 8px; }
+  .field label span, .field legend span { color: var(--blue); }
+  .field small { color: var(--muted); font-weight: 500; }
+
+  input[type='text'], input[type='tel'], input[type='email'], input[type='date'], textarea {
+    width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
+    padding: 13px 16px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--bg);
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+  }
+  input::placeholder, textarea::placeholder { color: #8c97b0; }
+  input:focus, textarea:focus { outline: none; border-color: var(--blue); background: var(--white); box-shadow: 0 0 0 4px rgb(18 87 199 / .12); }
+  textarea { resize: vertical; min-height: 130px; }
+
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice { position: relative; cursor: pointer; }
+  .choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .choice span {
+    display: flex; align-items: center; gap: 8px; height: 100%;
+    padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+    font-weight: 600; font-size: .9rem; color: var(--ink); background: var(--white);
+    transition: border-color .2s, background-color .2s, color .2s;
+  }
+  .choice span :global(svg) { color: var(--blue); flex-shrink: 0; }
+  .choice:hover span { border-color: #b8cbe8; }
+  .choice input:checked + span { border-color: var(--blue); background: var(--sky-50); color: var(--blue-700); }
+  .choice input:focus-visible + span { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+  .form__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .form__note { font-size: .85rem; color: var(--muted); }
+  .hp { position: absolute; left: -9999px; }
+
+  .side { display: grid; gap: 20px; position: sticky; top: 100px; }
+  .side__card h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 18px; }
+  .side__list { display: grid; gap: 18px; }
+  .side__list li { display: flex; align-items: center; gap: 14px; }
+  .side__list .icon-badge { width: 46px; height: 46px; flex-shrink: 0; }
+  .side__list small { display: block; color: var(--muted); font-size: .82rem; }
+  .side__list a { font-weight: 700; color: var(--navy); word-break: break-word; }
+  .side__list a:hover { color: var(--blue); }
+  .side__card--blue { background: linear-gradient(140deg, var(--navy), var(--blue-700)); border: 0; color: #d6e2fa; }
+  .side__card--blue h2 { color: var(--white); margin-bottom: 10px; }
+  .side__card--blue p { margin-bottom: 20px; }
+
+  @media (max-width: 960px) {
+    .contact { grid-template-columns: 1fr; }
+    .side { position: static; }
+  }
+  @media (max-width: 720px) { .choices { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) {
+    .form__row, .choices { grid-template-columns: 1fr; }
+    .form__actions .btn { width: 100%; }
+  }
+</style>

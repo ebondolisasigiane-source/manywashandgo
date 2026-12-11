@@ -1,0 +1,249 @@
+---
+// Formules lavage auto : chaque offre a sa propre identité visuelle
+//  - Confort  : bleu ciel, frais et simple
+//  - Premium  : bleu roi, carte mise en avant avec bordure lumineuse animée
+//  - Prestige : bleu nuit et or, finition haut de gamme avec reflet brillant
+// Fond de section animé (CSS3) + projecteur, inclinaison et compteur de prix (JavaScript).
+import Icon from './Icon.astro';
+import { carPackages, carExtras, type IconName } from '../data/site';
+interface Props { showExtras?: boolean; }
+const { showExtras = true } = Astro.props;
+
+const themes: Record<string, { tagline: string; icon: IconName }> = {
+  Confort: { tagline: 'L’essentiel, intérieur et extérieur', icon: 'car' },
+  Premium: { tagline: 'Le soin complet en profondeur', icon: 'sparkle' },
+  Prestige: { tagline: 'La finition haut de gamme', icon: 'shield' },
+};
+---
+<!-- Décor animé du fond de la section -->
+<div class="pfx" aria-hidden="true">
+  <span class="pfx__glow pfx__glow--confort"></span>
+  <span class="pfx__glow pfx__glow--premium"></span>
+  <span class="pfx__glow pfx__glow--prestige"></span>
+  <span class="pfx__shine"></span>
+  <span class="pfx__drops"></span>
+</div>
+
+<div class="pricing">
+  {carPackages.map((p) => {
+    const key = p.name.toLowerCase();
+    const t = themes[p.name] ?? { tagline: '', icon: 'car' as IconName };
+    return (
+      <article class:list={['price-card reveal', `price-card--${key}`, { 'price-card--featured': p.featured }]}>
+        <div class="price-card__inner">
+          {p.featured && <span class="price-card__tag">★ Le plus choisi</span>}
+          <div class="price-card__head">
+            <span class="price-card__icon"><Icon name={t.icon} size={22} /></span>
+            <div>
+              <h3>{p.name}</h3>
+              <p class="price-card__tagline">{t.tagline}</p>
+            </div>
+          </div>
+          <p class="price-card__price"><span data-count={p.price}>{p.price}</span> $</p>
+          <ul class="check-list">
+            {p.items.map((i) => <li><Icon name="check" size={18} /> {i}</li>)}
+          </ul>
+          <a href={`/devis/?service=vehicules&formule=${p.name}`} class="btn btn--block price-card__btn">
+            Choisir {p.name}
+          </a>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+{showExtras && (
+  <div class="extras card reveal">
+    <h3>Prestations à la carte</h3>
+    <ul class="extras__grid">
+      {carExtras.map(([label, price]) => (
+        <li><span>{label}</span><b>{price} $</b></li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.pfx').forEach((fx) => {
+    // La section parente devient le cadre du décor
+    const section = fx.closest('section');
+    section?.classList.add('has-pfx');
+
+    // Gouttes d'eau qui glissent doucement
+    const drops = fx.querySelector<HTMLElement>('.pfx__drops');
+    if (drops) {
+      const n = innerWidth < 640 ? 8 : 16;
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement('i');
+        d.style.setProperty('--x', `${Math.random() * 100}%`);
+        d.style.setProperty('--s', `${6 + Math.random() * 10}px`);
+        d.style.setProperty('--d', `${9 + Math.random() * 10}s`);
+        d.style.setProperty('--delay', `${-Math.random() * 19}s`);
+        drops.appendChild(d);
+      }
+    }
+  });
+
+  // Compteur de prix quand la carte apparaît
+  const counters = document.querySelectorAll<HTMLElement>('.price-card__price [data-count]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target as HTMLElement;
+        const end = Number(el.dataset.count);
+        const start = performance.now();
+        const step = (now: number) => {
+          const k = Math.min((now - start) / 1100, 1);
+          el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        io.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach((c) => io.observe(c));
+  }
+
+  // Projecteur lumineux + légère inclinaison 3D au survol (souris uniquement)
+  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.price-card').forEach((card) => {
+      const inner = card.querySelector<HTMLElement>('.price-card__inner');
+      if (!inner) return;
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        inner.style.setProperty('--mx', `${x * 100}%`);
+        inner.style.setProperty('--my', `${y * 100}%`);
+        card.style.transform = `perspective(1000px) rotateY(${(x - 0.5) * 6}deg) rotateX(${(0.5 - y) * 6}deg) translateY(-6px)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
+</script>
+
+<style>
+  /* ================= Fond animé de la section ================= */
+  :global(section.has-pfx) { position: relative; overflow: hidden; isolation: isolate; background: #f2f7ff; }
+  :global(section.has-pfx > .container) { position: relative; z-index: 1; }
+  .pfx { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .pfx__glow { position: absolute; top: 38%; width: 520px; height: 520px; border-radius: 50%; filter: blur(90px); opacity: .45; animation: p-pulse 9s ease-in-out infinite; }
+  .pfx__glow--confort { left: 8%; background: #8fdcff; }
+  .pfx__glow--premium { left: 50%; translate: -50% 0; background: #3f86ff; opacity: .35; animation-delay: -3s; }
+  .pfx__glow--prestige { right: 6%; background: #f1c86b; opacity: .3; animation-delay: -6s; }
+  .pfx__shine {
+    position: absolute; top: -50%; left: -40%; width: 30%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent);
+    transform: rotate(18deg); animation: p-sweep 8s ease-in-out infinite;
+  }
+  .pfx__drops :global(i) {
+    position: absolute; top: -30px; left: var(--x); width: var(--s); height: calc(var(--s) * 1.35);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 35% 30%, #fff, rgb(79 195 247 / .45) 60%, rgb(18 87 199 / .25));
+    box-shadow: 0 2px 6px rgb(18 87 199 / .15);
+    animation: p-drop var(--d) linear var(--delay) infinite; opacity: 0;
+  }
+  @keyframes p-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+  @keyframes p-sweep { 0% { left: -40%; } 60%, 100% { left: 130%; } }
+  @keyframes p-drop {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: .9; }
+    85% { opacity: .7; }
+    100% { transform: translateY(1100px); opacity: 0; }
+  }
+
+  /* ================= Cartes ================= */
+  .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+  .price-card { position: relative; border-radius: 22px; transition: transform .25s ease, box-shadow .3s ease; }
+  .price-card__inner {
+    --mx: 50%; --my: 0%; --accent: var(--blue);
+    position: relative; height: 100%; display: flex; flex-direction: column; gap: 20px;
+    padding: 30px 28px; border-radius: inherit; overflow: hidden;
+  }
+  /* Projecteur qui suit la souris */
+  .price-card__inner::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+    background: radial-gradient(300px circle at var(--mx) var(--my), rgb(255 255 255 / .22), transparent 60%);
+  }
+  .price-card:hover .price-card__inner::after { opacity: 1; }
+
+  .price-card__head { display: flex; align-items: center; gap: 14px; }
+  .price-card__icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0; }
+  .price-card h3 { font-size: 1.1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
+  .price-card__tagline { font-size: .85rem; margin-top: 2px; }
+  .price-card__price { font-size: 1.1rem; font-weight: 700; }
+  .price-card__price span { font-size: 3.2rem; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .price-card .check-list { flex-grow: 1; font-size: .95rem; }
+  .price-card .check-list :global(svg) { color: var(--accent); }
+  .price-card--premium .check-list :global(svg) { color: #fff; background: rgb(255 255 255 / .18); }
+  .price-card--prestige .check-list :global(svg) { color: #0a1f5c; background: linear-gradient(135deg, #f6d98b, #d7a23c); }
+  .price-card__btn { font-weight: 700; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+  .price-card__btn:hover { transform: translateY(-2px); }
+  .price-card__tag {
+    position: absolute; top: 16px; right: 16px; padding: 6px 12px; border-radius: 999px;
+    background: #fff; color: var(--blue-700); font-size: .75rem; font-weight: 800; letter-spacing: .02em;
+    box-shadow: 0 6px 16px rgb(5 15 50 / .25);
+  }
+
+  /* ---------- Confort : bleu ciel, frais ---------- */
+  .price-card--confort { background: #fff; box-shadow: 0 16px 40px rgb(10 31 92 / .1); }
+  .price-card--confort .price-card__inner { --accent: #1597d6; border: 1px solid #d6ecfb; border-top: 5px solid var(--sky); }
+  .price-card--confort .price-card__icon { background: #e6f6fe; color: #1597d6; }
+  .price-card--confort h3 { color: #1597d6; }
+  .price-card--confort .price-card__tagline { color: var(--muted); }
+  .price-card--confort .price-card__price { color: var(--muted); }
+  .price-card--confort .price-card__price span { color: var(--navy); }
+  .price-card--confort .price-card__btn { background: #e6f6fe; color: #0b5f8e; border: 1px solid #bfe6fb; }
+  .price-card--confort .price-card__btn:hover { background: var(--sky); color: #fff; }
+
+  /* ---------- Premium : bleu roi, bordure lumineuse animée ---------- */
+  .price-card--premium { padding: 3px; background: conic-gradient(from var(--angle, 0deg), #4fc3f7, #ffffff, #1257c7, #4fc3f7); animation: p-border 5s linear infinite; box-shadow: 0 26px 60px rgb(18 87 199 / .35); }
+  .price-card--premium .price-card__inner { --accent: #8fdcff; border-radius: 19px; background: linear-gradient(155deg, #1a68e0 0%, #0b3d91 70%, #0a2f74 100%); color: #fff; }
+  .price-card--premium .price-card__icon { background: rgb(255 255 255 / .15); color: #fff; }
+  .price-card--premium h3 { color: #fff; }
+  .price-card--premium .price-card__tagline, .price-card--premium .price-card__price { color: #c9ddff; }
+  .price-card--premium .price-card__price span { color: #fff; }
+  .price-card--premium .check-list { color: #eaf2ff; }
+  .price-card--premium .price-card__btn { background: #fff; color: var(--blue-700); }
+  .price-card--premium .price-card__btn:hover { box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+  @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  @keyframes p-border { to { --angle: 360deg; } }
+
+  /* ---------- Prestige : bleu nuit et or, reflet brillant ---------- */
+  .price-card--prestige { background: #fff; box-shadow: 0 20px 50px rgb(10 31 92 / .28); }
+  .price-card--prestige .price-card__inner { --accent: #e9bd5a; background: radial-gradient(circle at 100% 0%, #1d3a8a 0%, #0a1f5c 45%, #06123a 100%); color: #fff; border: 1px solid rgb(233 189 90 / .45); }
+  .price-card--prestige .price-card__inner::before {
+    content: ''; position: absolute; top: 0; left: -60%; width: 45%; height: 100%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgb(255 230 170 / .22), transparent);
+    animation: p-gold 6s ease-in-out infinite;
+  }
+  .price-card--prestige .price-card__icon { background: linear-gradient(135deg, #f6d98b, #c9962e); color: #0a1f5c; }
+  .price-card--prestige h3 { background: linear-gradient(90deg, #f6d98b, #e2ad3f, #f6d98b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .price-card--prestige .price-card__tagline, .price-card--prestige .price-card__price { color: #d7c597; }
+  .price-card--prestige .price-card__price span { color: #f6d98b; }
+  .price-card--prestige .check-list { color: #e7ecf8; }
+  .price-card--prestige .price-card__btn { background: linear-gradient(135deg, #f6d98b, #d7a23c); color: #0a1f5c; }
+  .price-card--prestige .price-card__btn:hover { box-shadow: 0 10px 26px rgb(233 189 90 / .45); }
+  @keyframes p-gold { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+
+  /* ================= À la carte ================= */
+  .extras { position: relative; margin-top: 28px; }
+  .extras h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; }
+  .extras__grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
+  .extras__grid li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: .95rem; }
+  .extras__grid b { color: var(--blue-700); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .pricing { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; }
+    .extras__grid { grid-template-columns: 1fr 1fr; }
+    .pfx__glow { width: 360px; height: 360px; }
+  }
+  @media (max-width: 560px) { .extras__grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pfx__glow, .pfx__shine, .pfx__drops :global(i), .price-card--premium, .price-card--prestige .price-card__inner::before { animation: none; }
+    .pfx__shine { display: none; }
+  }
+</style>

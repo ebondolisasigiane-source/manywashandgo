@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import type { Service } from '../data/site';
+interface Props { service: Service; }
+const { service } = Astro.props;
+---
+<a href={`/services/${service.slug}/`} class="card service-card reveal">
+  <span class="icon-badge"><Icon name={service.icon} size={26} /></span>
+  <h3>{service.title}</h3>
+  <p>{service.short}</p>
+  <span class="link-arrow">En savoir plus <Icon name="arrow" size={18} /></span>
+</a>
+
+<style>
+  .service-card { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+  .service-card h3 { font-size: 1.2rem; font-weight: 700; margin-top: 6px; }
+  .service-card p { color: var(--muted); flex-grow: 1; }
+  .service-card:hover .icon-badge { background: var(--blue); color: var(--white); }
+  .icon-badge { transition: background-color .25s, color .25s; }
+</style>

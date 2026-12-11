@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { whatsappLink } from '../data/site';
+---
+<Layout title="Merci" description="Votre demande de devis a bien été envoyée à MANY WASH AND GO.">
+  <section class="section thanks">
+    <div class="container thanks__box">
+      <span class="thanks__icon"><Icon name="check" size={40} /></span>
+      <h1>Merci, votre demande est bien envoyée !</h1>
+      <p>Notre équipe l’étudie et vous recontacte très vite. Pour une demande urgente, écrivez-nous directement sur WhatsApp.</p>
+      <div class="thanks__actions">
+        <a href="/" class="btn btn--primary">Retour à l’accueil</a>
+        <a href={whatsappLink()} class="btn btn--whatsapp" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={20} /> WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .thanks { background: linear-gradient(180deg, var(--sky-50), var(--white)); min-height: 60vh; display: flex; align-items: center; }
+  .thanks__box { text-align: center; max-width: 620px; }
+  .thanks__icon { display: inline-grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--blue); color: var(--white); box-shadow: 0 0 0 12px var(--sky-100); }
+  .thanks h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; margin: 32px 0 14px; }
+  .thanks p { color: var(--muted); font-size: 1.08rem; }
+  .thanks__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+</style>

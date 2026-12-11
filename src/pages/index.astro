@@ -1,0 +1,325 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CarPricing from '../components/CarPricing.astro';
+import Reviews from '../components/Reviews.astro';
+import CtaBand from '../components/CtaBand.astro';
+import VideoShowcase from '../components/VideoShowcase.astro';
+import HeroCar from '../components/HeroCar.astro';
+import WhyUs from '../components/WhyUs.astro';
+import { site, services, whatsappLink } from '../data/site';
+import carImg from '../assets/images/vehicule-propre.png';
+
+// Le lavage auto est au centre : les autres services sont présentés en complément.
+const others = services.filter((s) => s.slug !== 'vehicules');
+
+const trust = [
+  { icon: 'car', title: 'On vient à vous', text: 'À domicile, au travail ou sur votre parking.' },
+  { icon: 'sparkle', title: 'Résultat éclatant', text: 'Intérieur et extérieur, jusqu’au moindre détail.' },
+  { icon: 'leaf', title: 'Produits de qualité', text: 'Non toxiques, sans danger pour vous et votre véhicule.' },
+  { icon: 'team', title: 'Équipe expérimentée', text: 'Des laveurs formés, ponctuels et soigneux.' },
+] as const;
+
+const interior = [
+  'Aspiration complète de l’habitacle et du coffre',
+  'Tableau de bord, portes et plastiques',
+  'Shampouinage des sièges, tapis et moquettes',
+  'Traitement et nourrissage des sièges en cuir',
+  'Vitres intérieures et parfum',
+];
+const exterior = [
+  'Lavage complet de la carrosserie',
+  'Jantes, pneus et brillance pneus',
+  'Traitement hydrophobe des vitres',
+  'Lustrage et rénovateur plastique',
+  'Nettoyage moteur et châssis',
+];
+
+const steps = [
+  { title: 'Vous réservez', text: 'Par WhatsApp, téléphone ou formulaire. Choisissez votre formule, le lieu et l’heure.' },
+  { title: 'Nous venons à vous', text: 'Notre équipe arrive avec son matériel, son eau et ses produits, là où est votre véhicule.' },
+  { title: 'Vous récupérez un véhicule impeccable', text: 'Pendant ce temps, vous travaillez ou vous vous reposez. Zéro déplacement.' },
+];
+---
+<Layout
+  title={site.name}
+  description="Lavage automobile mobile intérieur et extérieur, à domicile, au travail ou sur parking. Formules dès 15 $. Produits non toxiques, équipe expérimentée."
+>
+  <!-- ============ HERO : LAVAGE AUTO ============ -->
+  <HeroCar />
+
+  <!-- ============ CONFIANCE ============ -->
+  <section class="trust">
+    <div class="container trust__grid">
+      {trust.map((t) => (
+        <div class="trust__item reveal">
+          <span class="icon-badge"><Icon name={t.icon} size={24} /></span>
+          <div><h3>{t.title}</h3><p>{t.text}</p></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ============ FORMULES ============ -->
+  <section class="section section--tint" id="formules">
+    <div class="container">
+      <div class="section-head section-head--center reveal">
+        <span class="eyebrow">Nos formules lavage auto</span>
+        <h2>Choisissez le soin de votre véhicule</h2>
+        <p>Des prix clairs, en dollars. Supplément de 10 $ pour les 4×4.</p>
+      </div>
+      <CarPricing showExtras={false} />
+      <p class="more reveal"><a href="/services/vehicules/#tarifs" class="link-arrow">Voir toutes les prestations à la carte <Icon name="arrow" size={18} /></a></p>
+    </div>
+  </section>
+
+  <!-- ============ INTÉRIEUR / EXTÉRIEUR ============ -->
+  <section class="section">
+    <div class="container split">
+      <div class="split__media reveal">
+        <Image src={carImg} alt="Voiture propre à la carrosserie brillante après un lavage" widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 540px" class="split__img" />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">Ce que nous faisons</span>
+        <h2 class="split__title">Un soin complet, dedans comme dehors</h2>
+        <div class="io">
+          <div>
+            <h3 class="io__title">Intérieur</h3>
+            <ul class="check-list">{interior.map((i) => <li><Icon name="check" size={20} /> <span>{i}</span></li>)}</ul>
+          </div>
+          <div>
+            <h3 class="io__title">Extérieur</h3>
+            <ul class="check-list">{exterior.map((i) => <li><Icon name="check" size={20} /> <span>{i}</span></li>)}</ul>
+          </div>
+        </div>
+        <a href="/services/vehicules/" class="link-arrow">Tout sur le lavage automobile <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ÉTAPES ============ -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="section-head section-head--center reveal">
+        <span class="eyebrow">Le lavage vient à vous</span>
+        <h2>Réservez en 2 minutes, on s’occupe du reste</h2>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="step reveal">
+            <span class="step__num">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="steps__cta reveal">
+        <a href="/devis/?service=vehicules" class="btn btn--light">Réserver mon lavage <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VIDÉOS ============ -->
+  <VideoShowcase />
+
+  <!-- ============ PRODUITS ============ -->
+  <WhyUs />
+
+  <Reviews />
+
+  <!-- ============ AUTRES SERVICES ============ -->
+  <section class="section ox" id="services">
+    <!-- Fond animé : vagues lumineuses + éclats de propreté (générés en JavaScript) -->
+    <div class="ox__bg" aria-hidden="true">
+      <span class="ox__band ox__band--1"></span>
+      <span class="ox__band ox__band--2"></span>
+      <span class="ox__sparkles"></span>
+    </div>
+    <div class="container ox__inner">
+      <div class="section-head section-head--center reveal">
+        <span class="eyebrow">Nous nettoyons aussi</span>
+        <h2>Au-delà de votre véhicule</h2>
+        <p>La même équipe et les mêmes produits non toxiques, pour vos bureaux, vos salles et votre maison.</p>
+      </div>
+      <div class="others">{others.map((s) => <ServiceCard service={s} />)}</div>
+
+      <!-- Contrats de prestation -->
+      <div class="contract reveal">
+        <div class="contract__icon"><Icon name="calendar" size={30} /></div>
+        <div class="contract__text">
+          <span class="contract__tag">Entreprises & particuliers</span>
+          <h3>Contrats de prestation : nous travaillons, vous payez à la fin du mois</h3>
+          <p>
+            Confiez-nous l’entretien régulier de vos bureaux, salles, espaces publics ou véhicules. Nous intervenons
+            selon le rythme convenu ensemble, et vous réglez simplement nos prestations <strong>en fin de mois</strong>.
+          </p>
+          <ul class="contract__points">
+            <li><Icon name="check" size={16} /> Fréquence au choix</li>
+            <li><Icon name="check" size={16} /> Paiement en fin de mois</li>
+            <li><Icon name="check" size={16} /> Devis gratuit</li>
+          </ul>
+        </div>
+        <div class="contract__actions">
+          <a href="/devis/" class="btn contract__btn">Demander un contrat <Icon name="arrow" size={18} /></a>
+          <a href={whatsappLink('Bonjour MANY WASH AND GO, je suis intéressé(e) par un contrat de prestation avec paiement en fin de mois.')} class="contract__wa" target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={18} /> En parler sur WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Prêt à faire briller votre véhicule ?"
+    text="Réservez votre lavage en quelques clics : nous venons à domicile, au travail ou sur votre parking."
+    service="vehicules"
+  />
+</Layout>
+
+<script>
+  // Section « Nous nettoyons aussi » : éclats de propreté + bordure lumineuse qui suit la souris
+  const ox = document.querySelector<HTMLElement>('.ox');
+  if (ox) {
+    const box = ox.querySelector<HTMLElement>('.ox__sparkles');
+    if (box) {
+      const n = innerWidth < 640 ? 10 : 22;
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement('i');
+        s.style.setProperty('--x', `${Math.random() * 100}%`);
+        s.style.setProperty('--y', `${Math.random() * 100}%`);
+        s.style.setProperty('--s', `${8 + Math.random() * 16}px`);
+        s.style.setProperty('--d', `${3 + Math.random() * 4}s`);
+        s.style.setProperty('--delay', `${-Math.random() * 7}s`);
+        box.appendChild(s);
+      }
+    }
+    ox.querySelectorAll<HTMLElement>('.service-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+  }
+</script>
+
+<style>
+  /* Confiance */
+  .trust { border-bottom: 1px solid var(--line); padding: 8px 0 48px; }
+  .trust__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .trust__item { display: flex; gap: 14px; align-items: flex-start; }
+  .trust__item .icon-badge { width: 46px; height: 46px; flex-shrink: 0; }
+  .trust__item h3 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .trust__item p { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+
+  .more { text-align: center; margin-top: 32px; }
+
+  /* Split */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 72px); align-items: center; }
+  .split__img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+  .split__title { font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 800; margin: 12px 0 16px; }
+
+  .io { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 8px 0 28px; }
+  .io__title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--sky-100); }
+  .io .check-list { font-size: .95rem; gap: 10px; }
+
+  /* Étapes */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .step { padding: 28px; border-radius: var(--radius); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); }
+  .step__num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sky); color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  .step h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+  .step p { color: #b9c8e8; }
+  .steps__cta { text-align: center; margin-top: 36px; }
+
+
+  /* ============ Autres services : fond animé ============ */
+  .ox { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #ffffff 0%, #eef6ff 55%, #e3f0ff 100%); }
+  .ox__inner { position: relative; z-index: 1; }
+  .ox__bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .ox__band {
+    position: absolute; left: -25%; width: 150%; height: 340px; border-radius: 50%;
+    filter: blur(50px); opacity: .55;
+  }
+  .ox__band--1 { top: 18%; background: linear-gradient(90deg, transparent, #bfe7ff 30%, #9fd2ff 60%, transparent); animation: ox-sway 14s ease-in-out infinite; }
+  .ox__band--2 { bottom: -120px; background: linear-gradient(90deg, transparent, #d6e6ff 25%, #b8e9ff 70%, transparent); animation: ox-sway 18s ease-in-out infinite reverse; }
+  .ox__sparkles :global(i) {
+    position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    background: linear-gradient(135deg, #ffffff, #4fc3f7);
+    animation: ox-twinkle var(--d) ease-in-out var(--delay) infinite; opacity: 0;
+  }
+  @keyframes ox-sway { 0%, 100% { transform: translateX(0) rotate(-3deg); } 50% { transform: translateX(8%) rotate(3deg); } }
+  @keyframes ox-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: .9; transform: scale(1) rotate(45deg); } }
+
+  /* Cartes : bordure lumineuse qui suit la souris */
+  .ox :global(.service-card) {
+    --mx: 50%; --my: 0%;
+    position: relative; background: rgb(255 255 255 / .8); backdrop-filter: blur(8px);
+    border-color: rgb(18 87 199 / .1); transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .ox :global(.service-card::before) {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
+    background: radial-gradient(220px circle at var(--mx) var(--my), #4fc3f7, #1257c7 40%, transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0; transition: opacity .3s ease;
+  }
+  .ox :global(.service-card:hover) { transform: translateY(-6px); box-shadow: 0 22px 50px rgb(18 87 199 / .16); }
+  .ox :global(.service-card:hover::before) { opacity: 1; }
+
+  /* Bloc contrats */
+  .contract {
+    position: relative; overflow: hidden; overflow: clip; margin-top: 40px; /* clip : le décor ne peut jamais faire défiler le bloc */
+    display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center;
+    padding: clamp(24px, 3.5vw, 40px); border-radius: var(--radius-lg); color: #fff;
+    background: linear-gradient(120deg, #0a1f5c 0%, #0b3d91 55%, #1257c7 100%);
+    box-shadow: 0 26px 60px rgb(10 31 92 / .28);
+  }
+  .contract::before {
+    content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / .14), transparent);
+    animation: ox-shine 7s ease-in-out infinite;
+  }
+  .contract::after {
+    content: ''; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgb(79 195 247 / .35), transparent 70%); pointer-events: none;
+  }
+  @keyframes ox-shine { 0% { left: -60%; } 50%, 100% { left: 130%; } }
+  .contract__icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .2); color: #8fe0ff; }
+  .contract__tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8fe0ff; margin-bottom: 8px; }
+  .contract h3 { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 800; line-height: 1.25; color: #fff; margin-bottom: 10px; }
+  .contract p { color: #c9d8f5; max-width: 640px; }
+  .contract p strong { color: #fff; }
+  .contract__points { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-weight: 600; font-size: .92rem; color: #e3edff; }
+  .contract__points li { display: inline-flex; align-items: center; gap: 7px; }
+  .contract__points :global(svg) { color: #0a1f5c; background: #4fc3f7; border-radius: 50%; padding: 2px; }
+  .contract__actions { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .contract__btn { background: #fff; color: var(--blue-700); font-weight: 700; white-space: nowrap; }
+  .contract__btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(0 0 0 / .25); }
+  .contract__wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #c9f5d9; font-weight: 600; font-size: .92rem; text-decoration: none; }
+  .contract__wa:hover { color: #fff; }
+  @media (max-width: 960px) {
+    .contract { grid-template-columns: 1fr; text-align: left; }
+    .contract__actions { align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ox__band, .ox__sparkles :global(i), .contract::before { animation: none; }
+  }
+
+  .others { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .others :global(.service-card) { padding: 24px; }
+  .others :global(.service-card h3) { font-size: 1.08rem; }
+
+  @media (max-width: 1024px) { .others { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 960px) { .trust__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .trust__grid, .others, .io, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
