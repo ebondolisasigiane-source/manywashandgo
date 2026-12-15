@@ -1,0 +1,52 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { site, legal } from '../data/site';
+---
+<LegalPage title="Conditions générales d’utilisation" description="Conditions générales d’utilisation du site MANY WASH AND GO : accès au site, demandes de devis, responsabilités et droit applicable.">
+  <h2>1. Objet</h2>
+  <p>
+    Les présentes conditions encadrent l’utilisation du site <strong>manywashandgo.cd</strong>, édité par
+    {legal.companyName}. En naviguant sur le site, vous les acceptez.
+  </p>
+
+  <h2>2. Accès au site</h2>
+  <p>
+    Le site est accessible gratuitement, à toute personne disposant d’un accès à Internet. Nous pouvons l’interrompre
+    temporairement pour maintenance ou mise à jour, sans que cela ouvre droit à une indemnité.
+  </p>
+
+  <h2>3. Demandes de devis et réservations</h2>
+  <ul>
+    <li>Une demande envoyée par le formulaire, WhatsApp, téléphone ou e-mail <strong>n’engage ni vous ni nous</strong> : elle nous permet de vous proposer un devis ou un créneau.</li>
+    <li>La prestation est confirmée uniquement après accord des deux parties sur le service, le prix, le lieu et l’horaire.</li>
+    <li>Les prix affichés sur le site sont indiqués en dollars américains, à titre indicatif. Le prix définitif est celui du devis ou de la confirmation.</li>
+    <li>Pour les contrats de prestation, les conditions (fréquence, prix, paiement en fin de mois) sont fixées dans le contrat signé avec le client.</li>
+  </ul>
+
+  <h2>4. Engagements de l’utilisateur</h2>
+  <p>Vous vous engagez à fournir des informations exactes et à ne pas utiliser le site de manière abusive (envoi massif de messages, tentative de piratage, contenus illicites).</p>
+
+  <h2>5. Propriété intellectuelle</h2>
+  <p>
+    Les contenus du site (textes, logo, vidéos, mise en page) sont protégés. Toute reproduction sans autorisation
+    écrite est interdite. Voir les <a href="/mentions-legales/">mentions légales</a>.
+  </p>
+
+  <h2>6. Responsabilité</h2>
+  <p>
+    Nous veillons à l’exactitude des informations du site, sans pouvoir garantir l’absence totale d’erreur. Nous ne
+    sommes pas responsables des contenus des sites externes vers lesquels pointent certains liens.
+  </p>
+
+  <h2>7. Données personnelles</h2>
+  <p>Le traitement de vos données est décrit dans la <a href="/politique-de-confidentialite/">politique de confidentialité</a>.</p>
+
+  <h2>8. Modification des conditions</h2>
+  <p>Nous pouvons modifier ces conditions à tout moment. La version applicable est celle publiée sur le site au moment de votre visite.</p>
+
+  <h2>9. Droit applicable</h2>
+  <p>
+    Ces conditions sont soumises au droit de la République démocratique du Congo. En cas de litige, nous privilégions
+    une solution amiable : contactez-nous à <a href={`mailto:${site.email}`}>{site.email}</a>.
+  </p>
+</LegalPage>

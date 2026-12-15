@@ -15,7 +15,28 @@ export const site = {
   },
 };
 
-export const whatsappLink = (text = 'Bonjour MANY WASH AND GO, je souhaite réserver un lavage pour mon véhicule.') =>
+// Informations légales affichées dans « Mentions légales » : laissez vide ('') ce qui n'existe pas encore,
+// la ligne sera simplement masquée sur le site.
+export const legal = {
+  companyName: 'MANY WASH AND GO',
+  legalForm: '', // ex. 'SARL', 'Établissement' ...
+  rccm: '', // numéro RCCM
+  idNat: '', // numéro d'identification nationale
+  taxId: '', // numéro d'impôt
+  address: '', // adresse du siège
+  publisher: '', // nom du responsable de la publication
+  lastUpdate: '15 décembre 2026',
+};
+
+// Outils externes : laissez vide tant que le compte n'est pas créé (rien n'est chargé).
+export const integrations = {
+  // Google Analytics 4 : identifiant de mesure « G-XXXXXXXXXX ». Ne se charge qu'après accord du visiteur.
+  gaMeasurementId: '',
+  // Google Search Console : contenu de la balise <meta name="google-site-verification" content="...">
+  googleSiteVerification: '',
+};
+
+export const whatsappLink =(text = 'Bonjour MANY WASH AND GO, je souhaite réserver un lavage pour mon véhicule.') =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export type IconName =

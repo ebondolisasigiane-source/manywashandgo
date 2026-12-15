@@ -15,7 +15,7 @@
   --ink: #0e1b3d;
   --muted: #55627f;
   --line: #e1e9f4;
-  --whatsapp: #1faa53;
+  --whatsapp: #15803d; /* vert WhatsApp assombri : contraste 5:1 avec le texte blanc */
 
   --radius-sm: 12px;
   --radius: 20px;
@@ -24,7 +24,7 @@
   --shadow: 0 12px 40px rgb(10 31 92 / 0.08);
   --shadow-lg: 0 24px 60px rgb(10 31 92 / 0.14);
 
-  --font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --container: 1160px;
 }
 
@@ -89,7 +89,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .btn--ghost { background: var(--white); color: var(--navy); border-color: var(--line); }
 .btn--ghost:hover { border-color: var(--blue); color: var(--blue); }
 .btn--whatsapp { background: var(--whatsapp); color: var(--white); }
-.btn--whatsapp:hover { background: #188f45; }
+.btn--whatsapp:hover { background: #116b33; }
 .btn--light { background: var(--white); color: var(--navy); }
 .btn--outline-light { color: var(--white); border-color: rgb(255 255 255 / .35); }
 .btn--outline-light:hover { border-color: var(--white); }

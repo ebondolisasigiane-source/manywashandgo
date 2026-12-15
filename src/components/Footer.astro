@@ -45,7 +45,12 @@ const year = new Date().getFullYear();
   </div>
   <div class="container footer__bottom">
     <p>© {year} {site.name}. Tous droits réservés.</p>
-    <p>{site.tagline}</p>
+    <nav class="footer__legal" aria-label="Informations légales">
+      <a href="/mentions-legales/">Mentions légales</a>
+      <a href="/politique-de-confidentialite/">Confidentialité</a>
+      <a href="/cgu/">CGU</a>
+      <button type="button" data-open-consent>Gérer les cookies</button>
+    </nav>
   </div>
 </footer>
 
@@ -77,6 +82,9 @@ const year = new Date().getFullYear();
   .footer__contact a { display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
   .footer__contact :global(svg) { color: var(--sky); flex-shrink: 0; }
   .footer__bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 48px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .1); font-size: .85rem; }
+  .footer__legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .footer__legal a, .footer__legal button { color: #b9c8e8; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .footer__legal a:hover, .footer__legal button:hover { color: var(--white); text-decoration: underline; }
   @media (max-width: 900px) { .footer__grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .footer__grid { grid-template-columns: 1fr; gap: 30px; } }
 </style>

@@ -1,0 +1,119 @@
+---
+// Bandeau de consentement aux cookies (responsive).
+// - Le site n'utilise aucun cookie tant que le visiteur n'a pas accepté.
+// - Google Analytics 4 n'est chargé qu'après « Accepter », et seulement si un identifiant est renseigné
+//   dans src/data/site.ts (integrations.gaMeasurementId).
+// - Le choix est mémorisé 6 mois ; le lien « Gérer les cookies » du pied de page rouvre le bandeau.
+import { integrations } from '../data/site';
+const gaId = integrations.gaMeasurementId;
+---
+<div class="cc" id="cookie-consent" role="dialog" aria-live="polite" aria-labelledby="cc-title" aria-describedby="cc-text" hidden data-ga={gaId}>
+  <div class="cc__box">
+    <div class="cc__text">
+      <p class="cc__title" id="cc-title">🍪 Votre vie privée compte</p>
+      <p id="cc-text">
+        Nous utilisons des cookies de mesure d’audience uniquement avec votre accord, pour comprendre comment le site est
+        utilisé et l’améliorer. Vous pouvez changer d’avis à tout moment.
+        <a href="/politique-de-confidentialite/">En savoir plus</a>
+      </p>
+    </div>
+    <div class="cc__actions">
+      <button type="button" class="cc__btn cc__btn--ghost" data-cc="refuse">Refuser</button>
+      <button type="button" class="cc__btn cc__btn--primary" data-cc="accept">Accepter</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = 'mwg-consent';
+  const MAX_AGE = 1000 * 60 * 60 * 24 * 182; // 6 mois
+  const box = document.getElementById('cookie-consent');
+
+  type Choice = { value: 'accepted' | 'refused'; date: number };
+  const read = (): Choice | null => {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) || 'null') as Choice | null;
+      return c && Date.now() - c.date < MAX_AGE ? c : null;
+    } catch { return null; }
+  };
+
+  const loadAnalytics = () => {
+    const id = box?.dataset.ga;
+    if (!id || (window as any).__gaLoaded) return;
+    (window as any).__gaLoaded = true;
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    document.head.appendChild(s);
+    const w = window as any;
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    w.gtag('js', new Date());
+    w.gtag('config', id, { anonymize_ip: true });
+  };
+
+  const removeAnalyticsCookies = () => {
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('_ga')).forEach((n) => {
+      const domain = location.hostname.replace(/^www\./, '');
+      document.cookie = `${n}=; Max-Age=0; path=/`;
+      document.cookie = `${n}=; Max-Age=0; path=/; domain=.${domain}`;
+    });
+  };
+
+  const show = () => { if (box) { box.hidden = false; requestAnimationFrame(() => box.classList.add('is-open')); } };
+  const hide = () => { if (box) { box.classList.remove('is-open'); setTimeout(() => { box.hidden = true; }, 300); } };
+
+  const save = (value: Choice['value']) => {
+    localStorage.setItem(KEY, JSON.stringify({ value, date: Date.now() }));
+    if (value === 'accepted') loadAnalytics(); else removeAnalyticsCookies();
+    hide();
+  };
+
+  box?.querySelector('[data-cc="accept"]')?.addEventListener('click', () => save('accepted'));
+  box?.querySelector('[data-cc="refuse"]')?.addEventListener('click', () => save('refused'));
+  document.querySelectorAll('[data-open-consent]').forEach((el) =>
+    el.addEventListener('click', (e) => { e.preventDefault(); show(); }),
+  );
+
+  const current = read();
+  if (current?.value === 'accepted') loadAnalytics();
+  else if (!current) setTimeout(show, 900);
+</script>
+
+<style>
+  .cc {
+    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90;
+    display: flex; justify-content: center; pointer-events: none;
+    opacity: 0; transform: translateY(20px); transition: opacity .3s ease, transform .3s ease;
+  }
+  .cc.is-open { opacity: 1; transform: none; }
+  .cc[hidden] { display: none; }
+  .cc__box {
+    pointer-events: auto; width: 100%; max-width: 880px;
+    display: flex; align-items: center; gap: 24px; padding: 20px 24px;
+    background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: 0 24px 60px rgb(10 31 92 / .22);
+  }
+  .cc__title { font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+  .cc__text p:not(.cc__title) { font-size: .92rem; color: var(--muted); line-height: 1.5; }
+  .cc__text a { color: var(--blue); font-weight: 700; text-decoration: underline; }
+  .cc__actions { display: flex; gap: 10px; flex-shrink: 0; }
+  .cc__btn {
+    font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+    padding: 12px 22px; border-radius: 999px; border: 1px solid transparent; min-height: 44px;
+    transition: background-color .2s, border-color .2s, color .2s;
+  }
+  .cc__btn--primary { background: var(--blue); color: #fff; }
+  .cc__btn--primary:hover { background: var(--blue-hover); }
+  .cc__btn--ghost { background: #fff; color: var(--navy); border-color: var(--line); }
+  .cc__btn--ghost:hover { border-color: var(--blue); color: var(--blue); }
+  .cc__btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+  @media (max-width: 700px) {
+    .cc { left: 10px; right: 10px; bottom: 10px; }
+    .cc__box { flex-direction: column; align-items: stretch; gap: 14px; padding: 18px; }
+    .cc__actions { width: 100%; }
+    .cc__btn { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cc { transition: none; } }
+</style>

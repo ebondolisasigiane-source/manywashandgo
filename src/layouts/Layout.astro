@@ -1,18 +1,22 @@
 ---
+import '@fontsource-variable/plus-jakarta-sans'; // police hébergée sur le site (plus rapide, aucun appel à Google)
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
-import { site } from '../data/site';
+import CookieConsent from '../components/CookieConsent.astro';
+import { site, integrations } from '../data/site';
 
 interface Props {
   title: string;
   description: string;
+  /** Pages techniques (merci, 404) : non indexées par Google */
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const fullTitle = title === site.name ? `${site.name} — ${site.tagline}` : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/assets/many-wash-logo.jpeg', Astro.site);
+const ogImage = new URL('/og-image.jpg', Astro.site);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,7 +39,12 @@ const jsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#0a1f5c" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {integrations.googleSiteVerification && <meta name="google-site-verification" content={integrations.googleSiteVerification} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
@@ -44,13 +53,13 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MANY WASH AND GO : lavage automobile à domicile" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
@@ -61,6 +70,7 @@ const jsonLd = {
     </main>
     <Footer />
     <WhatsAppFloat />
+    <CookieConsent />
 
     <script>
       const items = document.querySelectorAll('.reveal');

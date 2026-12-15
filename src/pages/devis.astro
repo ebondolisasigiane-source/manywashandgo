@@ -27,6 +27,7 @@ import { site, services, whatsappLink } from '../data/site';
         action="/merci/"
         data-netlify="true"
         netlify-honeypot="bot-field"
+        novalidate
       >
         <input type="hidden" name="form-name" value="devis" />
         <p class="hp"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
@@ -34,22 +35,22 @@ import { site, services, whatsappLink } from '../data/site';
         <div class="form__row">
           <div class="field">
             <label for="nom">Nom complet <span aria-hidden="true">*</span></label>
-            <input id="nom" name="nom" type="text" autocomplete="name" required placeholder="Ex. : Jean Mukendi" />
+            <input id="nom" name="nom" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Ex. : Jean Mukendi" />
           </div>
           <div class="field">
             <label for="entreprise">Entreprise <small>(facultatif)</small></label>
-            <input id="entreprise" name="entreprise" type="text" autocomplete="organization" placeholder="Nom de votre société" />
+            <input id="entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="100" placeholder="Nom de votre société" />
           </div>
         </div>
 
         <div class="form__row">
           <div class="field">
             <label for="telephone">Téléphone / WhatsApp <span aria-hidden="true">*</span></label>
-            <input id="telephone" name="telephone" type="tel" autocomplete="tel" required placeholder="+243 ..." />
+            <input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="+243 ..." />
           </div>
           <div class="field">
             <label for="email">E-mail <small>(facultatif)</small></label>
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.com" />
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="vous@exemple.com" />
           </div>
         </div>
 
@@ -72,7 +73,7 @@ import { site, services, whatsappLink } from '../data/site';
         <div class="form__row">
           <div class="field">
             <label for="lieu">Lieu d’intervention <span aria-hidden="true">*</span></label>
-            <input id="lieu" name="lieu" type="text" autocomplete="street-address" required placeholder="Commune, quartier, avenue" />
+            <input id="lieu" name="lieu" type="text" autocomplete="street-address" required minlength="3" maxlength="150" placeholder="Commune, quartier, avenue" />
           </div>
           <div class="field">
             <label for="date">Date souhaitée <small>(facultatif)</small></label>
@@ -82,11 +83,18 @@ import { site, services, whatsappLink } from '../data/site';
 
         <div class="field">
           <label for="message">Votre message <span aria-hidden="true">*</span></label>
-          <textarea id="message" name="message" rows="5" required placeholder="Décrivez votre besoin : surface des bureaux, nombre de salles, type de véhicule, nombre de canapés, fréquence souhaitée..."></textarea>
+          <textarea id="message" name="message" rows="5" required minlength="10" maxlength="2000" placeholder="Décrivez votre besoin : surface des bureaux, nombre de salles, type de véhicule, nombre de canapés, fréquence souhaitée..."></textarea>
         </div>
 
+        <label class="consent">
+          <input type="checkbox" name="consentement" value="oui" required />
+          <span>J’accepte que MANY WASH AND GO utilise ces informations pour répondre à ma demande. <a href="/politique-de-confidentialite/" target="_blank">En savoir plus</a> <span aria-hidden="true">*</span></span>
+        </label>
+
+        <p class="form__alert" role="alert" hidden></p>
+
         <div class="form__actions">
-          <button type="submit" class="btn btn--primary">Envoyer ma demande <Icon name="arrow" size={18} /></button>
+          <button type="submit" class="btn btn--primary" id="send-form">Envoyer ma demande <Icon name="arrow" size={18} /></button>
           <button type="button" class="btn btn--whatsapp" id="send-wa"><Icon name="whatsapp" size={20} /> Envoyer par WhatsApp</button>
         </div>
         <p class="form__note">* Champs obligatoires. Vos informations servent uniquement à vous répondre.</p>
@@ -138,9 +146,110 @@ import { site, services, whatsappLink } from '../data/site';
       if (msg && !msg.value) msg.value = `Je souhaite la formule ${formule}. Type de véhicule : `;
     }
 
+    /* ---------- Validation : un message clair sous chaque champ ---------- */
+    const now = new Date();
+    const dateInput = form.querySelector<HTMLInputElement>('#date');
+    if (dateInput) dateInput.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    type Field = HTMLInputElement | HTMLTextAreaElement;
+    const rules: Record<string, (el: Field) => string> = {
+      nom: (el) => (el.value.trim().length < 2 ? 'Indiquez votre nom complet.' : ''),
+      telephone: (el) => {
+        const v = el.value.trim();
+        if (!v) return 'Indiquez un numéro de téléphone ou WhatsApp.';
+        const digits = v.replace(/\D/g, '');
+        return /^[+\d][\d\s().-]*$/.test(v) && digits.length >= 9 && digits.length <= 15
+          ? '' : 'Numéro invalide. Exemple : +243 832 346 148';
+      },
+      email: (el) => (el.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim()) ? 'Adresse e-mail invalide.' : ''),
+      lieu: (el) => (el.value.trim().length < 3 ? 'Indiquez la commune ou l’adresse d’intervention.' : ''),
+      date: (el) => (el.value && dateInput && el.value < dateInput.min ? 'Choisissez une date à partir d’aujourd’hui.' : ''),
+      message: (el) => (el.value.trim().length < 10 ? 'Décrivez votre besoin en quelques mots (10 caractères minimum).' : ''),
+    };
+
+    // Affiche (ou efface) le message d'erreur d'un bloc
+    const setError = (wrap: HTMLElement, key: string, msg: string, input?: HTMLElement) => {
+      let err = wrap.querySelector<HTMLElement>(':scope > .field__error');
+      if (!err) {
+        err = document.createElement('p');
+        err.className = 'field__error';
+        err.id = `err-${key}`;
+        wrap.appendChild(err);
+      }
+      err.textContent = msg;
+      err.hidden = !msg;
+      wrap.classList.toggle('is-invalid', !!msg);
+      if (input) {
+        input.setAttribute('aria-invalid', String(!!msg));
+        if (msg) input.setAttribute('aria-describedby', err.id); else input.removeAttribute('aria-describedby');
+      }
+      return !msg;
+    };
+
+    const checkField = (el: Field) => {
+      const rule = rules[el.name];
+      const wrap = el.closest<HTMLElement>('.field');
+      return rule && wrap ? setError(wrap, el.name, rule(el), el) : true;
+    };
+
+    const validateAll = () => {
+      let first: HTMLElement | null = null;
+      for (const name of Object.keys(rules)) {
+        const el = form.elements.namedItem(name) as Field | null;
+        if (el && !checkField(el) && !first) first = el;
+      }
+      const fs = form.querySelector<HTMLElement>('fieldset.field')!;
+      const firstRadio = form.querySelector<HTMLInputElement>('input[name="service"]')!;
+      const serviceOk = !!form.querySelector('input[name="service"]:checked');
+      setError(fs, 'service', serviceOk ? '' : 'Choisissez le service souhaité.');
+      if (!serviceOk && !first) first = firstRadio;
+
+      const consent = form.querySelector<HTMLInputElement>('input[name="consentement"]')!;
+      setError(consent.closest<HTMLElement>('.consent')!, 'consent',
+        consent.checked ? '' : 'Merci de cocher cette case pour que nous puissions vous répondre.', consent);
+      if (!consent.checked && !first) first = consent;
+
+      first?.focus();
+      return !first;
+    };
+
+    form.querySelectorAll<Field>('input, textarea').forEach((el) => {
+      el.addEventListener('blur', () => { if (el.value) checkField(el); });
+      el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') checkField(el); });
+    });
+    form.querySelectorAll<HTMLInputElement>('input[name="service"]').forEach((r) =>
+      r.addEventListener('change', () => setError(form.querySelector<HTMLElement>('fieldset.field')!, 'service', '')),
+    );
+
+    /* ---------- Anti-spam ---------- */
+    // 1) champ piège « bot-field » invisible : Netlify rejette aussi côté serveur les envois où il est rempli
+    // 2) délai minimum : un humain met plus de 3 secondes à remplir le formulaire
+    // 3) un message rempli de liens est considéré comme du spam
+    const openedAt = Date.now();
+    const alertBox = form.querySelector<HTMLElement>('.form__alert')!;
+    const looksLikeSpam = () => {
+      const hp = form.querySelector<HTMLInputElement>('input[name="bot-field"]');
+      const msg = form.querySelector<HTMLTextAreaElement>('#message')?.value || '';
+      const links = (msg.match(/https?:\/\/|www\./gi) || []).length;
+      return (!!hp && hp.value !== '') || Date.now() - openedAt < 3000 || links > 2;
+    };
+
+    form.addEventListener('submit', (e) => {
+      alertBox.hidden = true;
+      if (!validateAll()) { e.preventDefault(); return; }
+      if (looksLikeSpam()) {
+        e.preventDefault();
+        alertBox.textContent = 'Votre message n’a pas pu être envoyé. Patientez quelques secondes puis réessayez, ou écrivez-nous sur WhatsApp.';
+        alertBox.hidden = false;
+        return;
+      }
+      const btn = form.querySelector<HTMLButtonElement>('#send-form');
+      if (btn) { btn.disabled = true; btn.textContent = 'Envoi en cours…'; }
+    });
+
     // Alternative : envoie le même contenu via WhatsApp
     document.querySelector('#send-wa')?.addEventListener('click', () => {
-      if (!form.reportValidity()) return;
+      if (!validateAll()) return;
       const data = new FormData(form);
       const lines = [
         'Bonjour MANY WASH AND GO, je souhaite un devis.',
@@ -180,7 +289,7 @@ import { site, services, whatsappLink } from '../data/site';
     padding: 13px 16px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--bg);
     transition: border-color .2s, background-color .2s, box-shadow .2s;
   }
-  input::placeholder, textarea::placeholder { color: #8c97b0; }
+  input::placeholder, textarea::placeholder { color: #6b7794; }
   input:focus, textarea:focus { outline: none; border-color: var(--blue); background: var(--white); box-shadow: 0 0 0 4px rgb(18 87 199 / .12); }
   textarea { resize: vertical; min-height: 130px; }
 
@@ -201,6 +310,20 @@ import { site, services, whatsappLink } from '../data/site';
   .form__actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .form__note { font-size: .85rem; color: var(--muted); }
   .hp { position: absolute; left: -9999px; }
+
+  /* Consentement + erreurs */
+  .consent { display: flex; align-items: flex-start; gap: 10px; font-size: .9rem; color: var(--ink); cursor: pointer; flex-wrap: wrap; }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--blue); flex-shrink: 0; }
+  .consent > span { flex: 1; min-width: 0; }
+  .consent a { color: var(--blue); font-weight: 600; text-decoration: underline; }
+  .consent > span span { color: var(--blue); }
+  .consent .field__error { flex-basis: 100%; }
+  .field__error { color: #b42318; font-size: .86rem; font-weight: 600; margin: 2px 0 0; }
+  .field__error::before { content: '⚠ '; }
+  .is-invalid input:not([type='radio']):not([type='checkbox']), .is-invalid textarea { border-color: #d92d20; background: #fff6f5; }
+  .is-invalid .choice span { border-color: #f1a7a0; }
+  .form__alert { padding: 12px 16px; border-radius: var(--radius-sm); background: #fff1f0; color: #b42318; font-weight: 600; font-size: .92rem; }
+  .btn:disabled { opacity: .7; cursor: wait; }
 
   .side { display: grid; gap: 20px; position: sticky; top: 100px; }
   .side__card h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 18px; }

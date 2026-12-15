@@ -1,0 +1,59 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { site, legal } from '../data/site';
+// Seules les informations renseignées dans src/data/site.ts (objet `legal`) sont affichées.
+const editor = [
+  ['Raison sociale', legal.companyName],
+  ['Forme juridique', legal.legalForm],
+  ['RCCM', legal.rccm],
+  ['Identification nationale', legal.idNat],
+  ['Numéro d’impôt', legal.taxId],
+  ['Siège social', legal.address],
+  ['Responsable de la publication', legal.publisher],
+  ['Téléphone', site.phone],
+  ['E-mail', site.email],
+].filter(([, v]) => v);
+---
+<LegalPage title="Mentions légales" description="Mentions légales du site MANY WASH AND GO : éditeur, hébergeur, propriété intellectuelle et responsabilité.">
+  <h2>Éditeur du site</h2>
+  <p>Le site <strong>manywashandgo.cd</strong> est édité par :</p>
+  <dl>
+    {editor.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+  </dl>
+
+  <h2>Hébergement</h2>
+  <p>
+    Le site est hébergé par <strong>Netlify, Inc.</strong>, San Francisco, Californie, États-Unis
+    (<a href="https://www.netlify.com" target="_blank" rel="noopener noreferrer">www.netlify.com</a>).
+  </p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>
+    Les textes, le logo, la marque MANY WASH AND GO, les vidéos et la mise en page de ce site sont la propriété de
+    {legal.companyName}. Toute reproduction, totale ou partielle, sans autorisation écrite préalable est interdite.
+  </p>
+  <p>
+    Certaines photographies proviennent de la banque d’images libres de droits <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a>
+    et sont utilisées conformément à sa licence.
+  </p>
+
+  <h2>Responsabilité</h2>
+  <p>
+    Nous faisons notre possible pour que les informations publiées (services, tarifs, coordonnées) soient exactes et à
+    jour. Elles restent indicatives : seul le devis ou la confirmation envoyée par notre équipe fait foi. Les liens vers
+    des sites externes (réseaux sociaux, WhatsApp) sont fournis pour votre confort ; nous ne sommes pas responsables de
+    leur contenu.
+  </p>
+
+  <h2>Données personnelles</h2>
+  <p>
+    La façon dont nous traitons vos données est détaillée dans notre
+    <a href="/politique-de-confidentialite/">politique de confidentialité</a>. L’utilisation du site est encadrée par nos
+    <a href="/cgu/">conditions générales d’utilisation</a>.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Pour toute question : <a href={`mailto:${site.email}`}>{site.email}</a> ou <a href={site.phoneHref}>{site.phone}</a>.
+  </p>
+</LegalPage>

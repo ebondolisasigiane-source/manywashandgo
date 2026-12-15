@@ -1,0 +1,66 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { site, legal } from '../data/site';
+---
+<LegalPage title="Politique de confidentialité" description="Comment MANY WASH AND GO collecte, utilise et protège vos données personnelles, et comment exercer vos droits.">
+  <h2>Qui est responsable de vos données ?</h2>
+  <p>
+    {legal.companyName}, joignable à <a href={`mailto:${site.email}`}>{site.email}</a> ou au
+    <a href={site.phoneHref}>{site.phone}</a>, est responsable des données collectées sur ce site.
+  </p>
+
+  <h2>Quelles données collectons-nous ?</h2>
+  <ul>
+    <li><strong>Formulaire de devis</strong> : nom, entreprise (facultatif), téléphone, e-mail (facultatif), service souhaité, lieu, date souhaitée et votre message.</li>
+    <li><strong>WhatsApp, téléphone, e-mail</strong> : les informations que vous choisissez de nous transmettre.</li>
+    <li><strong>Mesure d’audience</strong> (seulement si vous l’acceptez) : pages consultées, durée de visite, type d’appareil, pays approximatif. Ces données sont anonymisées.</li>
+  </ul>
+  <p>Nous ne collectons jamais de données bancaires sur ce site.</p>
+
+  <h2>Pourquoi ?</h2>
+  <ul>
+    <li>Répondre à vos demandes de devis et organiser nos interventions ;</li>
+    <li>vous recontacter au sujet de votre demande ;</li>
+    <li>améliorer le site grâce aux statistiques de visite, si vous les avez acceptées.</li>
+  </ul>
+  <p>Vos données ne sont <strong>jamais vendues</strong> ni utilisées pour de la publicité.</p>
+
+  <h2>Qui y a accès ?</h2>
+  <p>
+    Uniquement l’équipe MANY WASH AND GO, et nos prestataires techniques pour le strict besoin du service :
+    l’hébergeur du site et du formulaire (Netlify), WhatsApp (Meta) si vous nous écrivez par ce moyen, et Google
+    Analytics si vous acceptez la mesure d’audience. Certains de ces prestataires sont situés hors de la RDC,
+    notamment aux États-Unis.
+  </p>
+
+  <h2>Combien de temps les gardons-nous ?</h2>
+  <ul>
+    <li>Demandes de devis sans suite : 12 mois au maximum ;</li>
+    <li>clients : le temps de la relation commerciale, puis la durée imposée par nos obligations comptables ;</li>
+    <li>choix concernant les cookies : 6 mois, puis nous vous reposons la question.</li>
+  </ul>
+
+  <h2>Cookies</h2>
+  <p>
+    Le site fonctionne sans cookie. Des cookies de mesure d’audience (Google Analytics) ne sont déposés
+    <strong>que si vous cliquez sur « Accepter »</strong> dans le bandeau. Votre choix est enregistré dans votre
+    navigateur. Vous pouvez le modifier à tout moment :
+    <button type="button" class="lg-link" data-open-consent>gérer mes cookies</button>.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Vous pouvez à tout moment demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur
+    utilisation. Écrivez-nous à <a href={`mailto:${site.email}`}>{site.email}</a> : nous vous répondons dans un délai
+    d’un mois au maximum.
+  </p>
+
+  <h2>Sécurité</h2>
+  <p>
+    Le site est servi uniquement en HTTPS (connexion chiffrée). L’accès aux demandes reçues est réservé à notre équipe.
+  </p>
+</LegalPage>
+
+<style>
+  .lg-link { font: inherit; color: var(--blue); font-weight: 600; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+</style>

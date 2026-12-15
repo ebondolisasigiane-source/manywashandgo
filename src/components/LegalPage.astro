@@ -1,0 +1,39 @@
+---
+// Mise en page commune aux pages légales (mentions légales, confidentialité, CGU).
+import Layout from '../layouts/Layout.astro';
+import { legal } from '../data/site';
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+---
+<Layout title={title} description={description}>
+  <section class="lg-hero">
+    <div class="container">
+      <p class="eyebrow">Informations légales</p>
+      <h1>{title}</h1>
+      <p class="lg-date">Dernière mise à jour : {legal.lastUpdate}</p>
+    </div>
+  </section>
+  <section class="section lg">
+    <div class="container lg__body">
+      <slot />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .lg-hero { padding: clamp(40px, 6vw, 72px) 0 32px; background: linear-gradient(180deg, var(--sky-50), var(--white)); }
+  .lg-hero h1 { font-size: clamp(2rem, 4.5vw, 2.8rem); font-weight: 800; margin: 12px 0 8px; }
+  .lg-date { color: var(--muted); font-size: .92rem; }
+  .lg { padding-top: 24px; }
+  .lg__body { max-width: 800px; }
+  .lg__body :global(h2) { font-size: 1.3rem; font-weight: 800; margin: 36px 0 12px; color: var(--navy); }
+  .lg__body :global(h2:first-child) { margin-top: 0; }
+  .lg__body :global(p), .lg__body :global(li) { color: #36425f; line-height: 1.75; }
+  .lg__body :global(p + p) { margin-top: 10px; }
+  .lg__body :global(ul) { list-style: disc; padding-left: 22px; margin: 10px 0; display: grid; gap: 6px; }
+  .lg__body :global(a) { color: var(--blue); text-decoration: underline; font-weight: 600; }
+  .lg__body :global(dl) { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 10px 0; }
+  .lg__body :global(dt) { font-weight: 700; color: var(--navy); }
+  .lg__body :global(dd) { margin: 0; color: #36425f; overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .lg__body :global(dl) { grid-template-columns: 1fr; gap: 2px; } .lg__body :global(dd) { margin-bottom: 10px; } }
+</style>

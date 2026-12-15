@@ -1,0 +1,14 @@
+{
+  "name": "MANY WASH AND GO",
+  "short_name": "Many Wash",
+  "description": "Lavage automobile mobile à domicile, au travail ou sur parking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a1f5c",
+  "lang": "fr",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
