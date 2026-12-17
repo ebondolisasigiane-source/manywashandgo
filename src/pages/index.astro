@@ -51,7 +51,8 @@ const steps = [
   <HeroCar />
 
   <!-- ============ CONFIANCE ============ -->
-  <section class="trust">
+  <section class="trust" aria-labelledby="trust-title">
+    <h2 id="trust-title" class="sr-only">Nos engagements</h2>
     <div class="container trust__grid">
       {trust.map((t) => (
         <div class="trust__item reveal">

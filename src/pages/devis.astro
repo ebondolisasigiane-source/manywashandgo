@@ -19,17 +19,15 @@ import { site, services, whatsappLink } from '../data/site';
 
   <section class="section contact-section">
     <div class="container contact">
-      <!-- Formulaire : sur Netlify, chaque envoi arrive dans le tableau de bord et par e-mail -->
+      <!-- Formulaire : envoyé à la fonction Cloudflare functions/api/devis.js, qui le vérifie et l'envoie par e-mail -->
       <form
         class="card form"
         name="devis"
         method="POST"
-        action="/merci/"
-        data-netlify="true"
-        netlify-honeypot="bot-field"
+        action="/api/devis"
         novalidate
       >
-        <input type="hidden" name="form-name" value="devis" />
+        <input type="hidden" name="_t" value="" />
         <p class="hp"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 
         <div class="form__row">
@@ -88,7 +86,7 @@ import { site, services, whatsappLink } from '../data/site';
 
         <label class="consent">
           <input type="checkbox" name="consentement" value="oui" required />
-          <span>J’accepte que MANY WASH AND GO utilise ces informations pour répondre à ma demande. <a href="/politique-de-confidentialite/" target="_blank">En savoir plus</a> <span aria-hidden="true">*</span></span>
+          <span>J’accepte que MANY WASH AND GO utilise ces informations pour répondre à ma demande. <a href="/politique-de-confidentialite/" target="_blank" rel="noopener">En savoir plus</a> <span aria-hidden="true">*</span></span>
         </label>
 
         <p class="form__alert" role="alert" hidden></p>
@@ -222,10 +220,18 @@ import { site, services, whatsappLink } from '../data/site';
     );
 
     /* ---------- Anti-spam ---------- */
-    // 1) champ piège « bot-field » invisible : Netlify rejette aussi côté serveur les envois où il est rempli
+    // 1) champ piège « bot-field » invisible (aussi vérifié côté serveur, comme les règles 2 et 3)
     // 2) délai minimum : un humain met plus de 3 secondes à remplir le formulaire
     // 3) un message rempli de liens est considéré comme du spam
     const openedAt = Date.now();
+    const stamp = form.querySelector<HTMLInputElement>('input[name="_t"]');
+    if (stamp) stamp.value = String(openedAt);
+    // Retour d'erreur du serveur (/devis/?erreur=1)
+    if (new URLSearchParams(location.search).has('erreur')) {
+      const box = form.querySelector<HTMLElement>('.form__alert')!;
+      box.textContent = 'Votre demande n’a pas pu être envoyée. Vérifiez vos informations et réessayez, ou écrivez-nous sur WhatsApp.';
+      box.hidden = false;
+    }
     const alertBox = form.querySelector<HTMLElement>('.form__alert')!;
     const looksLikeSpam = () => {
       const hp = form.querySelector<HTMLInputElement>('input[name="bot-field"]');

@@ -19,16 +19,29 @@ Site vitrine construit avec [Astro](https://astro.build) (HTML, CSS, TypeScript)
 - **Pages** : `src/pages/` (accueil, à propos, devis, merci, services, pages légales).
 - **Photos** : `src/assets/images/` (compressées automatiquement à la compilation).
 
-## Mise en ligne (Netlify, gratuit)
+## Mise en ligne (Cloudflare Pages, gratuit)
 
-1. Sur netlify.com : *Add new site → Import from GitHub*, puis choisir le dépôt `manywashandgo`.
-   Les réglages (build, HTTPS forcé, en-têtes de sécurité) sont lus automatiquement dans `netlify.toml`.
-2. Le formulaire « devis » est détecté automatiquement par Netlify Forms.
-   Dans *Site configuration → Forms → Form notifications*, ajouter une notification e-mail
-   vers l’adresse qui doit recevoir les demandes.
-3. Relier le domaine `manywashandgo.cd` dans *Domain management*. Le certificat HTTPS (gratuit) est créé automatiquement.
+1. **Créer le projet** : tableau de bord Cloudflare → *Workers & Pages → Create → Pages → Connect to Git*,
+   choisir le dépôt `manywashandgo`, puis :
+   - Framework preset : **Astro** ;
+   - Build command : `npm run build` ; Build output directory : `dist` ;
+   - Variable d'environnement `NODE_VERSION` = `22`.
 
-> En local, le bouton « Envoyer ma demande » ne fonctionne pas (il a besoin de Netlify).
+   Le dossier `functions/` (envoi des devis) et le fichier `public/_headers` (en-têtes de sécurité) sont pris en compte automatiquement.
+2. **Domaine** : *Custom domains → Set up a domain* → `manywashandgo.cd` (le domaine doit être géré par Cloudflare). Le certificat HTTPS est automatique.
+3. **HTTPS forcé** : dans la zone `manywashandgo.cd` → *SSL/TLS → Edge Certificates* : activer **Always Use HTTPS** et **HSTS** ; mode SSL **Full (strict)**.
+4. **www → domaine principal** : *Rules → Redirect Rules* → modèle « Redirect from WWW to root » (301).
+5. **Formulaire de devis par e-mail (Resend)** :
+   - créer un compte gratuit sur resend.com, ajouter le domaine `manywashandgo.cd` et copier les enregistrements DNS proposés dans Cloudflare (*DNS → Records*) ;
+   - créer une clé API Resend ;
+   - dans le projet Pages → *Settings → Variables and Secrets* : ajouter le **secret** `RESEND_API_KEY`,
+     et si besoin `DEVIS_TO` (adresse qui reçoit les demandes, défaut `Infos@manywashandgo.cd`)
+     et `DEVIS_FROM` (défaut `MANY WASH AND GO <devis@manywashandgo.cd>`) ;
+   - redéployer, puis envoyer une demande test depuis la page Devis.
+6. **Options Cloudflare à laisser désactivées** (elles injectent des scripts que la politique de sécurité du site bloquerait) : *Rocket Loader*, *Web Analytics* automatique, *Zaraz*. Si vous les activez, il faut adapter `Content-Security-Policy` dans `public/_headers`.
+7. **Sécurité des comptes** : activer la double authentification (2FA) sur Cloudflare, GitHub et Resend.
+
+> En local (`npm run dev`), le bouton « Envoyer ma demande » ne fonctionne pas : il a besoin de Cloudflare.
 > Le bouton « Envoyer par WhatsApp » fonctionne partout.
 
 ## Google Search Console (après la mise en ligne)
@@ -46,6 +59,6 @@ Il ne se charge qu’après que le visiteur a cliqué sur « Accepter » dans le
 ## Sauvegardes
 
 - **Code et contenus** : chaque modification envoyée sur GitHub est une sauvegarde complète et datée (historique illimité).
-- **Versions en ligne** : Netlify garde toutes les versions publiées ; *Deploys → (une version) → Publish deploy* permet de revenir en arrière en un clic.
-- **Demandes de devis** : stockées dans Netlify (*Forms*) et envoyées par e-mail ; exportables en CSV.
+- **Versions en ligne** : Cloudflare Pages garde toutes les versions publiées ; *Deployments → (une version) → Rollback to this deployment* permet de revenir en arrière en un clic.
+- **Demandes de devis** : chaque demande arrive par e-mail (boîte de réception = archive) ; l'historique des envois est aussi visible dans Resend (*Emails*).
 - **Vidéos d’origine** : dossier `videos-originales/`.
